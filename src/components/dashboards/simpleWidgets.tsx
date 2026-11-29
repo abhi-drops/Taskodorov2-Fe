@@ -3,6 +3,8 @@ import { formatValue } from '../../lib/dashboards/query'
 import { seriesColor } from '../../lib/dashboards/palette'
 import { findField } from '../../lib/dashboards/fields'
 import type { WidgetProps } from './widgetTypes'
+import { useCountUp } from './useCountUp'
+import { PATTERN_STYLE } from '../../lib/dashboards/patterns'
 
 const GROUP_BY_LABELS: Record<string, string> = {
   group: 'Group',
@@ -28,9 +30,10 @@ function metricLabel({ widget }: Pick<WidgetProps, 'widget'>): string {
  * `WidgetFrame`, so this is only the figure and the "+N this week" chip.
  */
 export function StatWidget({ result, thisWeek }: WidgetProps) {
+  const total = useCountUp(result.total)
   return (
     <div className="flex min-h-0 flex-1 flex-wrap items-end gap-x-2.5 gap-y-1">
-      <span className="truncate font-display text-4xl font-bold leading-none text-black">{formatValue(result.total, result.format)}</span>
+      <span className="truncate font-display text-4xl font-bold leading-none text-black tabular-nums">{formatValue(total, result.format)}</span>
       {thisWeek !== undefined && thisWeek > 0 && (
         <span className="mb-0.5 shrink-0 rounded-card border-2 border-ink bg-white px-1.5 text-xs font-medium text-ink">
           +{formatValue(thisWeek, result.format)} this week
@@ -63,7 +66,15 @@ export function ProgressWidget({ widget, result }: WidgetProps) {
               aria-valuemax={100}
               aria-valuenow={Math.round(fraction * 100)}
             >
-              <div className="h-full" style={{ width: `${fraction * 100}%`, background: seriesColor(widget.style, i, rows.length === 1) }} />
+              <div
+                className="dash-progress dash-pattern dash-pattern-full h-full"
+                style={{
+                  ...PATTERN_STYLE,
+                  width: `${fraction * 100}%`,
+                  background: seriesColor(widget.style, i, rows.length === 1),
+                  ['--enter-delay' as string]: `${Math.min(i, 10) * 40}ms`,
+                }}
+              />
             </div>
           </li>
         )

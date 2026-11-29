@@ -69,44 +69,43 @@
 
 /* Dashboard chart palettes (docs/feat-dashboards.md, "Palette"). A config only ever names a
    palette + an `accent1..8` token; `lib/dashboards/palette.ts` turns that into
-   `var(--chart-<palette>-<n>)`, so dark mode and contrast are decided here, never in a
-   config. `default` leads with the four sticky colours (already theme-aware); the others are
-   pastels in the same family in light, and vivid in dark like the sticky colours. Chart marks
-   carry a `line`-coloured outline, the same ink edge as the chips, so the light sticky
-   colours still read against `paper`. */
+   `var(--chart-<palette>-<n>)`, so contrast is decided here, never in a config. Every
+   palette except `mono` is built from the four sticky colours (and mixes of them), so
+   charts match the board, and dark mode comes free: the sticky tokens turn vivid there.
+   Chart marks carry a `line`-coloured outline, the same ink edge as the chips. */
 :root {
   --chart-default-1: var(--color-sticky-yellow);
   --chart-default-2: var(--color-sticky-coral);
   --chart-default-3: var(--color-sticky-blue);
   --chart-default-4: var(--color-sticky-green);
-  --chart-default-5: #a78bfa;
-  --chart-default-6: #fb923c;
-  --chart-default-7: #2dd4bf;
-  --chart-default-8: #94a3b8;
-  --chart-ocean-1: #96c3f7;
-  --chart-ocean-2: #8fd6e6;
-  --chart-ocean-3: #b9c4fb;
-  --chart-ocean-4: #7fb2ee;
-  --chart-ocean-5: #bfe8f3;
-  --chart-ocean-6: #a6b8f2;
-  --chart-ocean-7: #d4e8ff;
-  --chart-ocean-8: #7ccbdc;
-  --chart-sunset-1: #ff9aa8;
-  --chart-sunset-2: #ffb98a;
-  --chart-sunset-3: #fbe05d;
-  --chart-sunset-4: #f7a6c4;
-  --chart-sunset-5: #ffcfa3;
-  --chart-sunset-6: #f59393;
-  --chart-sunset-7: #ffe09a;
-  --chart-sunset-8: #e9a5d2;
-  --chart-forest-1: #c0ff91;
-  --chart-forest-2: #a3e3b0;
-  --chart-forest-3: #dcf5a0;
-  --chart-forest-4: #8fd8aa;
-  --chart-forest-5: #bfe88f;
-  --chart-forest-6: #b2dcc4;
-  --chart-forest-7: #e8f7b8;
-  --chart-forest-8: #9fd09a;
+  --chart-default-5: color-mix(in srgb, var(--color-sticky-yellow) 50%, var(--color-sticky-coral));
+  --chart-default-6: color-mix(in srgb, var(--color-sticky-blue) 50%, var(--color-sticky-green));
+  --chart-default-7: color-mix(in srgb, var(--color-sticky-coral) 50%, var(--color-sticky-blue));
+  --chart-default-8: color-mix(in srgb, var(--color-sticky-yellow) 50%, var(--color-sticky-green));
+  --chart-ocean-1: var(--color-sticky-blue);
+  --chart-ocean-2: var(--color-sticky-green);
+  --chart-ocean-3: color-mix(in srgb, var(--color-sticky-blue) 50%, var(--color-sticky-green));
+  --chart-ocean-4: color-mix(in srgb, var(--color-sticky-blue) 65%, #ffffff);
+  --chart-ocean-5: color-mix(in srgb, var(--color-sticky-blue) 70%, var(--color-sticky-coral));
+  --chart-ocean-6: color-mix(in srgb, var(--color-sticky-green) 65%, #ffffff);
+  --chart-ocean-7: color-mix(in srgb, var(--color-sticky-blue) 60%, var(--color-sticky-yellow));
+  --chart-ocean-8: var(--color-sticky-yellow);
+  --chart-sunset-1: var(--color-sticky-coral);
+  --chart-sunset-2: var(--color-sticky-yellow);
+  --chart-sunset-3: color-mix(in srgb, var(--color-sticky-coral) 50%, var(--color-sticky-yellow));
+  --chart-sunset-4: color-mix(in srgb, var(--color-sticky-coral) 65%, #ffffff);
+  --chart-sunset-5: color-mix(in srgb, var(--color-sticky-coral) 70%, var(--color-sticky-blue));
+  --chart-sunset-6: color-mix(in srgb, var(--color-sticky-yellow) 60%, #ffffff);
+  --chart-sunset-7: color-mix(in srgb, var(--color-sticky-yellow) 60%, var(--color-sticky-green));
+  --chart-sunset-8: var(--color-sticky-blue);
+  --chart-forest-1: var(--color-sticky-green);
+  --chart-forest-2: var(--color-sticky-yellow);
+  --chart-forest-3: color-mix(in srgb, var(--color-sticky-green) 50%, var(--color-sticky-blue));
+  --chart-forest-4: color-mix(in srgb, var(--color-sticky-green) 65%, #ffffff);
+  --chart-forest-5: color-mix(in srgb, var(--color-sticky-green) 50%, var(--color-sticky-yellow));
+  --chart-forest-6: color-mix(in srgb, var(--color-sticky-blue) 60%, #ffffff);
+  --chart-forest-7: color-mix(in srgb, var(--color-sticky-yellow) 60%, #ffffff);
+  --chart-forest-8: var(--color-sticky-coral);
   --chart-mono-1: #7a7a7a;
   --chart-mono-2: #9a9a9a;
   --chart-mono-3: #b5b5b5;
@@ -118,30 +117,6 @@
 }
 
 :root[data-theme='dark'] {
-  --chart-ocean-1: #38bdf8;
-  --chart-ocean-2: #93c5fd;
-  --chart-ocean-3: #22d3ee;
-  --chart-ocean-4: #60a5fa;
-  --chart-ocean-5: #a5f3fc;
-  --chart-ocean-6: #0ea5e9;
-  --chart-ocean-7: #e0f2fe;
-  --chart-ocean-8: #67e8f9;
-  --chart-sunset-1: #fb923c;
-  --chart-sunset-2: #fb7185;
-  --chart-sunset-3: #fde047;
-  --chart-sunset-4: #f472b6;
-  --chart-sunset-5: #fed7aa;
-  --chart-sunset-6: #f87171;
-  --chart-sunset-7: #fef08a;
-  --chart-sunset-8: #f9a8d4;
-  --chart-forest-1: #4ade80;
-  --chart-forest-2: #a3e635;
-  --chart-forest-3: #22c55e;
-  --chart-forest-4: #d9f99d;
-  --chart-forest-5: #34d399;
-  --chart-forest-6: #bef264;
-  --chart-forest-7: #bbf7d0;
-  --chart-forest-8: #86efac;
   --chart-mono-1: #f7f7f7;
   --chart-mono-2: #cfcfcf;
   --chart-mono-3: #a8a8a8;
@@ -150,6 +125,131 @@
   --chart-mono-6: #bababa;
   --chart-mono-7: #939393;
   --chart-mono-8: #ffffff;
+}
+
+/* Dashboard fill patterns: a faint ink texture over a sticky fill (stat cards, progress
+   bars), so colours aren't the only cue. `--pattern` / `--pattern-size` are set per element
+   (`lib/dashboards/patterns.ts`). It sits behind the content and fades out across the left
+   side where the text is, so the text keeps a plain background. */
+.dash-pattern {
+  position: relative;
+  isolation: isolate;
+}
+.dash-pattern::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--pattern);
+  background-size: var(--pattern-size, auto);
+  mask-image: linear-gradient(105deg, transparent 28%, #000 78%);
+}
+.dash-pattern-full::after {
+  mask-image: none;
+}
+
+/* Dashboard motion (style-guide "Motion": short, ease-out, no overshoot). Widgets settle in
+   once on load, staggered by reading order; chart marks grow from their baseline, lines draw
+   on, pies turn in. On a data change bars and progress bars glide to their new size, and
+   lines/pies replay their entrance. All off under reduced motion. */
+@keyframes dash-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes dash-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes dash-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes dash-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dash-turn {
+  from {
+    opacity: 0;
+    transform: rotate(-40deg) scale(0.85);
+  }
+}
+.dash-enter {
+  animation: dash-enter 280ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+/* Bars animate their own geometry (`y`/`height`, `width` as CSS properties) rather than a
+   scale transform, so the fill pattern on them isn't squashed while they grow. Browsers
+   without SVG geometry properties just show the final size. `--base` is the baseline y.
+   `backwards`, not `both`: an entrance still filling after it ends would block the
+   transition, so later data changes would jump instead of glide. */
+@keyframes dash-rect-grow-y {
+  from {
+    y: var(--base);
+    height: 0;
+  }
+}
+@keyframes dash-rect-grow-x {
+  from {
+    width: 0;
+  }
+}
+.dash-rect-y {
+  transition:
+    y 450ms cubic-bezier(0.2, 0, 0, 1),
+    height 450ms cubic-bezier(0.2, 0, 0, 1);
+  animation: dash-rect-grow-y 520ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  animation-delay: var(--enter-delay, 0ms);
+}
+.dash-rect-x {
+  transition: width 450ms cubic-bezier(0.2, 0, 0, 1);
+  animation: dash-rect-grow-x 520ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  animation-delay: var(--enter-delay, 0ms);
+}
+/* Progress bars: an HTML box, so a plain width transition and a scale-in. */
+.dash-progress {
+  transform-origin: left;
+  transition: width 450ms cubic-bezier(0.2, 0, 0, 1);
+  animation: dash-grow-x 520ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  animation-delay: var(--enter-delay, 0ms);
+}
+.dash-draw {
+  stroke-dasharray: 1;
+  animation: dash-draw 700ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.dash-fade {
+  animation: dash-fade 500ms ease-out both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+.dash-turn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dash-turn 520ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.dash-cell {
+  transition: fill 300ms ease-out;
+}
+.dash-label {
+  transition: transform 450ms cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-enter,
+  .dash-rect-y,
+  .dash-rect-x,
+  .dash-progress,
+  .dash-draw,
+  .dash-fade,
+  .dash-turn,
+  .dash-label {
+    animation: none;
+    transition: none;
+  }
 }
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

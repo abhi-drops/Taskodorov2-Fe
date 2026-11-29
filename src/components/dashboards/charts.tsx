@@ -1,8 +1,10 @@
+import { useId, type CSSProperties } from 'react'
 import { addDays, format, startOfDay, startOfWeek } from 'date-fns'
 import { formatValue } from '../../lib/dashboards/query'
 import { seriesColor } from '../../lib/dashboards/palette'
 import { useElementSize } from '../../lib/layout/useElementSize'
-import { ChartLegend, ChartTooltip, SrDataTable } from './chartParts'
+import { ChartLegend, ChartTooltip, PatternDefs, SrDataTable } from './chartParts'
+import { patternUrl } from '../../lib/dashboards/patterns'
 import { useChartTooltip } from './useChartTooltip'
 import { chartSummary, niceTicks } from '../../lib/dashboards/chartMath'
 import type { WidgetProps } from './widgetTypes'
@@ -22,6 +24,26 @@ function EmptyChart() {
   return <p className="absolute inset-0 flex items-center justify-center text-sm text-muted">No data yet</p>
 }
 
+/** A short id usable inside `url(#…)` for this chart's patterns. */
+function usePatternId() {
+  return `pat${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+}
+
+/** Staggers a mark's entrance by its position (capped, so long series don't drag). */
+function enterDelay(i: number): CSSProperties {
+  return { '--enter-delay': `${Math.min(i, 12) * 35}ms` } as CSSProperties
+}
+
+/** Text drawn on a fill: a halo in the fill colour hides the pattern under the letters. */
+function halo(color: string) {
+  return { stroke: color, strokeWidth: 3, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const }
+}
+
+/** A string that changes whenever the data does: keying on it replays an entrance. */
+function signature(rows: { key: string; value: number }[]) {
+  return rows.map((r) => `${r.key}:${r.value}`).join('|')
+}
+
 function shorten(label: string, max: number) {
   return label.length > max ? `${label.slice(0, max - 1)}…` : label
 }
@@ -29,6 +51,7 @@ function shorten(label: string, max: number) {
 export function BarChart({ widget, result }: WidgetProps) {
   const [ref, { width, height }] = useElementSize<HTMLDivElement>()
   const { tip, markProps } = useChartTooltip()
+  const pid = usePatternId()
   const rows = result.rows
   const showLegend = widget.style?.showLegend ?? false
   const showLabels = widget.style?.showLabels ?? false
@@ -36,6 +59,7 @@ export function BarChart({ widget, result }: WidgetProps) {
   const horizontal = !result.timeSeries && rows.length > 6
   const uniform = result.timeSeries || !!widget.style?.color
   const color = (i: number) => seriesColor(widget.style, uniform ? 0 : i, uniform)
+  const stripes = patternUrl(pid)
   const value = (v: number) => formatValue(v, result.format)
 
   let chart = null
@@ -49,6 +73,7 @@ export function BarChart({ widget, result }: WidgetProps) {
       const barH = Math.max(4, Math.min(22, band * 0.7))
       chart = (
         <svg width={width} height={height} role="img" aria-label={chartSummary(widget.title, result)} className="absolute left-0 top-0">
+          <PatternDefs id={pid} />
           {rows.map((row, i) => {
             const w = ((width - labelW - valueW) * row.value) / max
             const y = i * band + (band - barH) / 2
@@ -58,9 +83,30 @@ export function BarChart({ widget, result }: WidgetProps) {
                 <text x={labelW - 8} y={y + barH / 2} dy="0.35em" textAnchor="end" fontSize={11} className={AXIS_TEXT}>
                   {shorten(row.label, 18)}
                 </text>
-                <rect x={labelW} y={y} width={Math.max(w, 1)} height={barH} fill={color(i)} stroke={STROKE} strokeWidth={1.5} />
+                {[color(i), stripes].map((fill, layer) => (
+                  <rect
+                    key={layer}
+                    className="dash-rect-x"
+                    x={labelW}
+                    y={y}
+                    width={Math.max(w, 1)}
+                    height={barH}
+                    fill={fill}
+                    stroke={layer === 0 ? STROKE : 'none'}
+                    strokeWidth={1.5}
+                    style={{ ...enterDelay(i), width: Math.max(w, 1) }}
+                  />
+                ))}
                 {showLabels && (
-                  <text x={labelW + w + 5} y={y + barH / 2} dy="0.35em" fontSize={11} fontWeight={600} className="fill-current text-fg">
+                  <text
+                    x={0}
+                    y={y + barH / 2}
+                    dy="0.35em"
+                    fontSize={11}
+                    fontWeight={600}
+                    className="dash-label fill-current text-fg"
+                    style={{ transform: `translateX(${labelW + w + 5}px)` }}
+                  >
                     {value(row.value)}
                   </text>
                 )}
@@ -80,6 +126,7 @@ export function BarChart({ widget, result }: WidgetProps) {
       const labelEvery = Math.ceil(rows.length / Math.max(1, Math.floor(plotW / 64)))
       chart = (
         <svg width={width} height={height} role="img" aria-label={chartSummary(widget.title, result)} className="absolute left-0 top-0">
+          <PatternDefs id={pid} />
           {ticks.map((t) => {
             const y = top + plotH - (plotH * t) / max
             return (
@@ -101,16 +148,35 @@ export function BarChart({ widget, result }: WidgetProps) {
             return (
               <g key={row.key} {...markProps({ x: x + barW / 2, y: barTop, label: row.label, value: value(row.value) })}>
                 <rect x={left + i * band} y={top} width={band} height={plotH} fill="transparent" />
-                {row.value > 0 && <rect x={x} y={barTop} width={barW} height={h} fill={color(i)} stroke={STROKE} strokeWidth={1.5} />}
+                {/* Always drawn (0 tall at zero), so a change from zero still glides. The
+                    pattern is a second rect on top, in user space, so it never stretches. */}
+                {[color(i), stripes].map((fill, layer) => (
+                  <rect
+                    key={layer}
+                    className="dash-rect-y"
+                    x={x}
+                    y={barTop}
+                    width={barW}
+                    height={h}
+                    fill={fill}
+                    stroke={layer === 0 && h > 0 ? STROKE : 'none'}
+                    strokeWidth={1.5}
+                    style={{ ...enterDelay(i), '--base': `${top + plotH}px`, y: barTop, height: h } as CSSProperties}
+                  />
+                ))}
                 {showLabels && row.value > 0 && (
+                  // Positioned by a transitioned transform (text has no animatable `y`), so
+                  // the value rides along as its bar glides to a new height.
                   <text
                     x={x + barW / 2}
-                    y={inside ? barTop + 13 : barTop - 4}
+                    y={0}
                     textAnchor="middle"
                     fontSize={10}
                     fontWeight={700}
-                    className={inside ? undefined : 'fill-current text-fg'}
+                    className={`dash-fade dash-label ${inside ? '' : 'fill-current text-fg'}`}
                     fill={inside ? '#000' : undefined}
+                    style={{ '--enter-delay': '350ms', transform: `translateY(${inside ? barTop + 13 : barTop - 4}px)` } as CSSProperties}
+                    {...(inside ? halo(color(i)) : {})}
                   >
                     {value(row.value)}
                   </text>
@@ -183,11 +249,20 @@ export function LineChart({ widget, result, area = false }: WidgetProps & { area
           )
         })}
         <line x1={left} x2={width - 12} y1={top + plotH} y2={top + plotH} stroke={STROKE} strokeWidth={1.5} />
-        {area && (
-          <path d={`${path} L${last.x},${top + plotH} L${points[0].x},${top + plotH} Z`} fill={color} fillOpacity={0.35} />
-        )}
-        <path d={path} fill="none" stroke={STROKE} strokeWidth={4.5} strokeLinejoin="round" strokeLinecap="round" />
-        <path d={path} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+        {/* Keyed on the data, so a change replays the draw-on instead of jumping. */}
+        <g key={signature(rows)}>
+          {area && (
+            <path
+              className="dash-fade"
+              d={`${path} L${last.x},${top + plotH} L${points[0].x},${top + plotH} Z`}
+              fill={color}
+              fillOpacity={0.35}
+              style={{ '--enter-delay': '250ms' } as CSSProperties}
+            />
+          )}
+          <path className="dash-draw" pathLength={1} d={path} fill="none" stroke={STROKE} strokeWidth={4.5} strokeLinejoin="round" strokeLinecap="round" />
+          <path className="dash-draw" pathLength={1} d={path} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+        </g>
         {points.map((p, i) => (
           <g key={p.row.key}>
             {/* A wide invisible hit area per point, so the tooltip is easy to reach. */}
@@ -249,6 +324,7 @@ const SOURCE_UNITS = { notes: 'notes', groups: 'groups', activity: 'events' } as
 export function PieChart({ widget, result, donut = false }: WidgetProps & { donut?: boolean }) {
   const [ref, { width, height }] = useElementSize<HTMLDivElement>()
   const { tip, markProps } = useChartTooltip()
+  const pid = usePatternId()
   const rows = result.rows.filter((r) => r.value > 0)
   const sum = rows.reduce((a, r) => a + r.value, 0)
   const showLegend = widget.style?.showLegend ?? true
@@ -281,6 +357,9 @@ export function PieChart({ widget, result, donut = false }: WidgetProps & { donu
         className="absolute"
         style={{ left: offsetX, top: offsetY }}
       >
+        <PatternDefs id={pid} />
+        {/* Keyed on the data, so a change replays the turn-in. */}
+        <g key={signature(rows)} className="dash-turn">
         {rows.map((row, i) => {
           const { start, end } = slices[i]
           const mid = (start + end) / 2
@@ -298,14 +377,16 @@ export function PieChart({ widget, result, donut = false }: WidgetProps & { donu
               })}
             >
               <path d={arcPath(size / 2, size / 2, r, inner, start, end)} fill={color(i)} stroke={STROKE} strokeWidth={2} />
+              <path d={arcPath(size / 2, size / 2, r, inner, start, end)} fill={patternUrl(pid)} />
               {showLabels && end - start > 0.4 && (
-                <text x={lx} y={ly} dy="0.35em" textAnchor="middle" fontSize={11} fontWeight={700} fill="#000" className="pointer-events-none">
+                <text x={lx} y={ly} dy="0.35em" textAnchor="middle" fontSize={11} fontWeight={700} fill="#000" className="pointer-events-none" {...halo(color(i))}>
                   {share(row.value)}
                 </text>
               )}
             </g>
           )
         })}
+        </g>
         {donut && (
           <g className="pointer-events-none">
             <text x={size / 2} y={size / 2} dy={inner > 40 ? '0.1em' : '0.35em'} textAnchor="middle" className="fill-current font-display text-fg" fontSize={Math.max(16, inner / 2.2)} fontWeight={700}>
@@ -388,6 +469,8 @@ export function HeatmapWidget({ widget, result }: WidgetProps) {
           fill={level === 0 ? 'var(--color-hairline)' : `color-mix(in srgb, ${color} ${25 + level * 18.75}%, transparent)`}
           stroke={level === 0 ? 'none' : STROKE}
           strokeWidth={level === 0 ? 0 : 1}
+          className="dash-cell dash-fade"
+          style={{ '--enter-delay': `${Math.round((w / weeks) * 400)}ms` } as CSSProperties}
           {...markProps({ x: x + cell / 2, y, label: format(day, 'EEE, MMM d'), value: formatValue(v, result.format) })}
         />,
       )

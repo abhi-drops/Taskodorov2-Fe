@@ -36,6 +36,12 @@ from each entry. See `CLAUDE.md` for the rule on keeping this updated.
   frames with a title tab, pastel light palettes, cleaner bars and donut (legend below,
   total + unit in the centre), and tooltip chips. New view-only controls: show as table,
   expand, and a date-range switch. See "As built" in `docs/feat-dashboards.md`.
+- **Follow-up (same day): colours, patterns, motion.** Chart palettes are now built from the
+  board's sticky colours (light and dark). Coloured fills (stat cards, bars, slices,
+  progress bars) carry the same faint diagonal stripes, kept out from under text (an
+  earlier per-series mix of patterns looked inconsistent). Widgets
+  animate in on load, bars and progress bars glide on data changes, lines draw on, pies turn
+  in, and stat numbers count up; all off under reduced motion.
 - **Templates AI Guide:** not affected (`AiGuideDialog` only gained an optional `subject`
   prop for the dashboard wording; the template file format is unchanged).
 

@@ -56,3 +56,17 @@ export function ChartTooltip({ tip, width }: { tip: TooltipState | null; width: 
     </div>
   )
 }
+
+/**
+ * The SVG version of the dashboard fill pattern (`lib/dashboards/patterns.ts`), for one svg:
+ * the id is prefixed with `id` (from `useId`) so two charts on a page never share it.
+ */
+export function PatternDefs({ id }: { id: string }) {
+  return (
+    <defs>
+      <pattern id={`${id}-stripes`} width={9} height={9} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1={0} y1={0} x2={0} y2={9} stroke="#000" strokeOpacity={0.11} strokeWidth={2} />
+      </pattern>
+    </defs>
+  )
+}

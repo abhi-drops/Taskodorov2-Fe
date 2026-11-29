@@ -70,6 +70,22 @@ split out so `sqlite.ts` can import the `CREATE TABLE` without a cycle). UI in
   always below (no beside/below switching), with the total and a unit word in the donut's
   centre. Charts use 3 dashed grid lines, ink-outlined marks, and a hover/tap tooltip chip
   (`useChartTooltip` + `ChartTooltip`) instead of SVG `<title>`s.
+- **Colours, patterns, motion (second pass, same day).** Every palette except `mono` is
+  built from the four sticky tokens and `color-mix`es of them (`index.css`), so charts match
+  the board and follow light/dark with no separate dark values. Every fill carries the same
+  faint diagonal ink stripes (`lib/dashboards/patterns.ts`): CSS on stat cards and progress
+  bars (`.dash-pattern`, faded out under the card's text), an SVG `<pattern>` overlay on bars
+  and slices (`PatternDefs`), with labels on fills given a halo in the fill colour. One
+  pattern on purpose: a first version gave each series its own (stripes/dots/grid/lines),
+  which made similar cards and slices of one chart look inconsistent; colour alone tells
+  them apart. Motion (`.dash-*` in `index.css`, off under reduced motion): widgets
+  settle in once, staggered in reading order; bars grow from the baseline and glide to new
+  sizes on a data change (their `y`/`height`/`width` animate as CSS properties, so the
+  pattern isn't stretched; the entrance uses `animation-fill-mode: backwards` because a
+  filling animation would block the transition); value labels ride along via a
+  transitioned transform; lines draw on and pies turn in, replayed when the data changes
+  (keyed on a data signature); stat numbers count up (`useCountUp`); heatmap cells fade in
+  across the weeks and cross-fade colour.
 - **View-only controls** (never saved): each chart has "show as table" and "expand" (a
   large dialog with the chart and its numbers) buttons on its top edge, hidden in the
   editor. The view page has a date-range switch (As saved / 7 / 30 / 90 days / All time;

@@ -414,7 +414,9 @@ both the web multi-column layout and the mobile single-active-tab view in
 **Dashboard widgets** (`components/dashboards/DashboardView.tsx`'s `WidgetFrame`) follow the
 same chip language: a paper card with a 2px `line` edge and `shadow-card`, its title on a
 white ink-bordered chip overlapping the top edge (the `GroupColumn` overlap idea), and stat
-cards filled with a sticky colour like a note card. See `feat-dashboards.md`.
+cards filled with a sticky colour like a note card. Fills carry one faint diagonal-stripe pattern, the
+same everywhere (kept out from under text) and the widgets have their own short ease-out motion (`.dash-*` in
+`index.css`). See `feat-dashboards.md`.
 
 `TemplateThumb.tsx` (`src/components/`) is the Templates feature's one new visual: a tiny
 board drawn from the board's own shapes (ink bar per group, a sticky-coloured block per

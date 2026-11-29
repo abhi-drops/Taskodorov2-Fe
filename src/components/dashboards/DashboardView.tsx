@@ -11,6 +11,8 @@ import { WidgetExpandDialog } from './WidgetExpandDialog'
 import { AnimatedIcon } from '../ui/AnimatedIcon'
 import { ExpandIcon, TableIcon } from '../ui/icons'
 import { statColor } from '../../lib/dashboards/palette'
+import { PATTERN_STYLE } from '../../lib/dashboards/patterns'
+import type { CSSProperties } from 'react'
 
 /** One grid row's height: `h` maps to a predictable height. */
 const ROW_UNIT = 88
@@ -72,9 +74,16 @@ export function WidgetFrame({ widget, outcome, colorIndex, selected = false, onS
       // `relative`: anchors the title tab and buttons, and contains the charts' hidden data
       // tables (`sr-only` is absolute), which would otherwise lengthen the whole page.
       className={`relative flex h-full min-h-0 min-w-0 flex-col rounded-card shadow-card ${
-        isStat ? 'gap-1 border-2 border-ink p-3' : 'border-2 border-line bg-paper p-3 pt-5'
+        isStat ? 'dash-pattern gap-1 border-2 border-ink p-3' : 'border-2 border-line bg-paper p-3 pt-5'
       } ${selectable ? 'cursor-pointer outline-offset-2' : ''} ${selected ? 'outline-[3px] outline-accent-purple outline' : ''}`}
-      style={isStat ? { background: statColor(widget.style, colorIndex) } : undefined}
+      style={
+        isStat
+          ? {
+              background: statColor(widget.style, colorIndex),
+              ...PATTERN_STYLE,
+            }
+          : undefined
+      }
     >
       {isStat ? (
         <h3 className="truncate text-sm font-medium text-black/75">{widget.title}</h3>
@@ -138,6 +147,9 @@ export function DashboardView({ config, data, fields, selectedId = null, onSelec
   const { isMobile } = usePlatform()
   const [ref, { width }] = useElementSize<HTMLDivElement>()
   const results = useWidgetResults(config.widgets, data, fields)
+  // Widgets settle in once, staggered in reading order (capped so big dashboards don't drag).
+  const order = new Map(readingOrder(config.widgets).map((w, i) => [w.id, i]))
+  const enter = (id: string) => ({ '--enter-delay': `${Math.min(order.get(id) ?? 0, 10) * 45}ms` }) as CSSProperties
   // Stat cards without a pinned colour take the next sticky colour in reading order.
   const statIndex = new Map(
     readingOrder(config.widgets)
@@ -171,8 +183,8 @@ export function DashboardView({ config, data, fields, selectedId = null, onSelec
             <div
               key={widget.id}
               // pt-3: room for the title tab that sits across the card's top edge.
-              className={`pt-3 ${pair ? 'col-span-1' : 'col-span-2'}`}
-              style={{ height: Math.max(info.mobileMinHeight, widget.layout.h * ROW_UNIT * (pair ? 0.6 : 0.75)) }}
+              className={`dash-enter pt-3 ${pair ? 'col-span-1' : 'col-span-2'}`}
+              style={{ ...enter(widget.id), height: Math.max(info.mobileMinHeight, widget.layout.h * ROW_UNIT * (pair ? 0.6 : 0.75)) }}
             >
               {frame(widget)}
             </div>
@@ -193,7 +205,11 @@ export function DashboardView({ config, data, fields, selectedId = null, onSelec
       style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridAutoRows: ROW_UNIT, gap: GAP }}
     >
       {placed.map(({ widget, x, y, w, h }) => (
-        <div key={widget.id} className="min-w-0 pt-3" style={{ gridColumn: `${x + 1} / span ${w}`, gridRow: `${y + 1} / span ${h}` }}>
+        <div
+          key={widget.id}
+          className="dash-enter min-w-0 pt-3"
+          style={{ ...enter(widget.id), gridColumn: `${x + 1} / span ${w}`, gridRow: `${y + 1} / span ${h}` }}
+        >
           {frame(widget)}
         </div>
       ))}
