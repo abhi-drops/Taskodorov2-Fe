@@ -67,6 +67,90 @@
   --shadow-pop: 6px 10px 0px 0px rgba(0, 0, 0, 0.5);
 }
 
+/* Dashboard chart palettes (docs/feat-dashboards.md, "Palette"). A config only ever names a
+   palette + an `accent1..8` token; `lib/dashboards/palette.ts` turns that into
+   `var(--chart-<palette>-<n>)`, so dark mode and contrast are decided here, never in a
+   config. `default` leads with the four sticky colours (already theme-aware). Chart marks
+   carry a `line`-coloured outline, the same ink edge as the chips, so the light sticky
+   colours still read against `paper`. */
+:root {
+  --chart-default-1: var(--color-sticky-yellow);
+  --chart-default-2: var(--color-sticky-coral);
+  --chart-default-3: var(--color-sticky-blue);
+  --chart-default-4: var(--color-sticky-green);
+  --chart-default-5: #a78bfa;
+  --chart-default-6: #fb923c;
+  --chart-default-7: #2dd4bf;
+  --chart-default-8: #94a3b8;
+  --chart-ocean-1: #0ea5e9;
+  --chart-ocean-2: #1e40af;
+  --chart-ocean-3: #22d3ee;
+  --chart-ocean-4: #2563eb;
+  --chart-ocean-5: #67e8f9;
+  --chart-ocean-6: #0369a1;
+  --chart-ocean-7: #7dd3fc;
+  --chart-ocean-8: #0891b2;
+  --chart-sunset-1: #f97316;
+  --chart-sunset-2: #e11d48;
+  --chart-sunset-3: #facc15;
+  --chart-sunset-4: #db2777;
+  --chart-sunset-5: #fdba74;
+  --chart-sunset-6: #b91c1c;
+  --chart-sunset-7: #fcd34d;
+  --chart-sunset-8: #9d174d;
+  --chart-forest-1: #16a34a;
+  --chart-forest-2: #84cc16;
+  --chart-forest-3: #15803d;
+  --chart-forest-4: #bef264;
+  --chart-forest-5: #047857;
+  --chart-forest-6: #4d7c0f;
+  --chart-forest-7: #86efac;
+  --chart-forest-8: #166534;
+  --chart-mono-1: #3c3c3c;
+  --chart-mono-2: #6b6b6b;
+  --chart-mono-3: #9a9a9a;
+  --chart-mono-4: #c4c4c4;
+  --chart-mono-5: #525252;
+  --chart-mono-6: #828282;
+  --chart-mono-7: #b0b0b0;
+  --chart-mono-8: #262626;
+}
+
+:root[data-theme='dark'] {
+  --chart-ocean-1: #38bdf8;
+  --chart-ocean-2: #93c5fd;
+  --chart-ocean-3: #22d3ee;
+  --chart-ocean-4: #60a5fa;
+  --chart-ocean-5: #a5f3fc;
+  --chart-ocean-6: #0ea5e9;
+  --chart-ocean-7: #e0f2fe;
+  --chart-ocean-8: #67e8f9;
+  --chart-sunset-1: #fb923c;
+  --chart-sunset-2: #fb7185;
+  --chart-sunset-3: #fde047;
+  --chart-sunset-4: #f472b6;
+  --chart-sunset-5: #fed7aa;
+  --chart-sunset-6: #f87171;
+  --chart-sunset-7: #fef08a;
+  --chart-sunset-8: #f9a8d4;
+  --chart-forest-1: #4ade80;
+  --chart-forest-2: #a3e635;
+  --chart-forest-3: #22c55e;
+  --chart-forest-4: #d9f99d;
+  --chart-forest-5: #34d399;
+  --chart-forest-6: #bef264;
+  --chart-forest-7: #bbf7d0;
+  --chart-forest-8: #86efac;
+  --chart-mono-1: #f7f7f7;
+  --chart-mono-2: #cfcfcf;
+  --chart-mono-3: #a8a8a8;
+  --chart-mono-4: #808080;
+  --chart-mono-5: #e3e3e3;
+  --chart-mono-6: #bababa;
+  --chart-mono-7: #939393;
+  --chart-mono-8: #ffffff;
+}
+
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* Assets with the ink colour baked in (search.png) go white on the dark canvas. */

@@ -3,10 +3,14 @@ import { collectDirtyWorkspaces } from '../db/workspaces'
 import { collectDirtyGroups } from '../db/groups'
 import { collectDirtyNotes } from '../db/notes'
 import { collectDirtyTemplates } from '../db/templates'
+import { collectDirtyDashboards } from '../db/dashboards'
 import { collectDirtyActivityEvents, collectDeletedActivityEventIds } from '../db/eventLog'
 import { collectDirtyUserState } from '../db/userState'
 import { PUSH_CHUNK_SIZE } from '../../types/sync'
 import type { SyncChanges } from '../../types/sync'
+
+/** The server's per-request cap for dashboards (much lower than other tables'). */
+const DASHBOARD_CHUNK_SIZE = 100
 
 function emptyChanges(): SyncChanges {
   return {
@@ -23,6 +27,7 @@ export interface PushReceipt {
   groups: { id: string; updatedAt: number }[]
   notes: { id: string; updatedAt: number }[]
   templates: { id: string; updatedAt: number }[]
+  dashboards: { id: string; updatedAt: number }[]
   activityEvents: { id: string; createdAt: number }[]
   activityEventDeletes: string[]
   userState: { key: string; updatedAt: number }[]
@@ -34,12 +39,21 @@ export interface PushBatch {
 }
 
 function emptyReceipt(): PushReceipt {
-  return { workspaces: [], groups: [], notes: [], templates: [], activityEvents: [], activityEventDeletes: [], userState: [] }
+  return {
+    workspaces: [],
+    groups: [],
+    notes: [],
+    templates: [],
+    dashboards: [],
+    activityEvents: [],
+    activityEventDeletes: [],
+    userState: [],
+  }
 }
 
 /**
  * One request's worth of local changes, phased **by entity type** rather than mixed —
- * workspaces, then groups, then notes, then templates, then activity-event upserts,
+ * workspaces, then groups, then notes, then dashboards, then templates, then activity-event upserts,
  * then activity-event deletes. Returns `null` once nothing is dirty.
  *
  * Phasing matters, not just chunking: the backend's ownership rule requires a
@@ -75,6 +89,16 @@ export async function collectNextBatch(db: SQLiteDBConnection): Promise<PushBatc
     changes.notes = notes
     const receipt = emptyReceipt()
     receipt.notes = notes.map((n) => ({ id: n.id, updatedAt: n.updatedAt }))
+    return { changes, receipt }
+  }
+
+  // After workspaces: a dashboard's workspace must already be owned by the account.
+  const dashboards = await collectDirtyDashboards(db, DASHBOARD_CHUNK_SIZE)
+  if (dashboards.length > 0) {
+    const changes = emptyChanges()
+    changes.dashboards = dashboards
+    const receipt = emptyReceipt()
+    receipt.dashboards = dashboards.map((d) => ({ id: d.id, updatedAt: d.updatedAt }))
     return { changes, receipt }
   }
 
@@ -133,6 +157,7 @@ export async function markEverythingDirty(db: SQLiteDBConnection): Promise<void>
   await db.run('UPDATE groups SET dirty = 1')
   await db.run('UPDATE notes SET dirty = 1')
   await db.run('UPDATE templates SET dirty = 1 WHERE builtin_id IS NULL')
+  await db.run('UPDATE dashboards SET dirty = 1')
   await db.run('UPDATE activity_events SET dirty = 1')
   await db.run('UPDATE user_state SET dirty = 1')
 }

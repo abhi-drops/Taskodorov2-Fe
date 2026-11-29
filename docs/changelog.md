@@ -4,6 +4,35 @@ All notable changes to Taskodoro-Fe. Newest first. Entries are a log of *what ch
 and when* — for *how a feature works*, see the relevant `docs/feat-*.md` file linked
 from each entry. See `CLAUDE.md` for the rule on keeping this updated.
 
+## 2026-11-29 — Dashboards app
+
+- **What.** A new app under Apps: per-workspace dashboards of widgets (number, bar, line,
+  area, pie, donut, progress bars, table, top list, calendar heatmap, text) that chart this
+  workspace's notes, groups and history. Start from a preset (Overview, Counters, Activity,
+  Checklists), blank, an imported JSON file, or **Generate with AI** (signed-in only, via the
+  backend's `POST /ai/dashboard`; an opt-in toggle, off by default, decides whether a sample
+  of note titles is sent). An editor with live preview, a field-driven widget form,
+  x/width/height steppers, drag-to-reorder, undo/redo and a validated JSON tab. An AI Guide
+  download works for guests with any outside assistant.
+- **How.** All queries run on the device (`lib/dashboards/query.ts`, hand-rolled SVG charts,
+  no chart library); everything is behind lazy routes. New synced SQLite table `dashboards`
+  (`dirty` + soft delete, like templates), pushed in its own phase after notes (≤ 100 rows
+  per request) and pulled from `changes.dashboards`; deleting a workspace soft-deletes its
+  dashboards; Reset and logout wipe them. Every config is validated before it is shown, so a
+  bad synced/imported one shows "can't be displayed" instead of crashing. Chart colours are
+  palette tokens mapped to `--chart-<palette>-<n>` CSS variables with dark values. New
+  onboarding tour `tour.dashboards`. Details and the decisions made while building:
+  `docs/feat-dashboards.md`.
+- **Ship order.** Deploy the backend's dashboards migration and `/sync` + `/ai/dashboard`
+  changes **before** releasing this frontend: an older server ignores `changes.dashboards`
+  and the client would clear `dirty` as if saved.
+- **Follow-up (same day).** Pie/donut charts flickered at some sizes: the legend's side-or-
+  below choice was made from the chart box, which the legend's move then resized, so it
+  flipped back and forth. It is now decided from the whole widget body, and every chart's
+  SVG is absolutely placed inside its measured box so a drawn chart can't resize it.
+- **Templates AI Guide:** not affected (`AiGuideDialog` only gained an optional `subject`
+  prop for the dashboard wording; the template file format is unchanged).
+
 ## 2026-11-09 — Version bump to 0.2 beta
 
 - **What.** Release version bumped for the next production release: Android `versionCode`

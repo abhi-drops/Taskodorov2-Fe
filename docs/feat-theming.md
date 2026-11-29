@@ -57,6 +57,14 @@ installs start **Light**; Settings → Appearance offers **System / Light / Dark
 | `shadow-pop` | the lifted dialog/callout shadow | black 25% | black 50% |
 | `sticky-*` | note colours (dark override only) | `#fbe05d #ff7c8f #96c3f7 #c0ff91` | `#ffd906 #ff3351 #3e97ff #9eff56` |
 
+**Chart palettes** (dashboards, `feat-dashboards.md`) are plain CSS variables, not Tailwind
+tokens: `--chart-<palette>-<1..8>` for `default`, `ocean`, `sunset`, `forest` and `mono`,
+defined on `:root` with dark values under `:root[data-theme='dark']`. `default` points at
+the `sticky-*` tokens, so it follows the theme on its own. Configs name only a palette and an
+`accent1..8` token; `lib/dashboards/palette.ts` is the one place that turns them into
+`var(...)`. Chart marks are outlined in `line`, and dashboard widgets sit on `paper` with an
+`edge` border; they follow the theme (they are not light islands).
+
 ## The "light island" rule (read before adding UI)
 
 `ink` (`#3c3c3c`) is text, border *and* fill, so it can't just flip. Instead:

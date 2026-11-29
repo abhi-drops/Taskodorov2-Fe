@@ -92,6 +92,21 @@ export async function saveAddButtonPosition(position: AddButtonPosition): Promis
   await Preferences.set({ key: ADD_BUTTON_POSITION_KEY, value: position })
 }
 
+const AI_SHARE_SAMPLE_KEY = 'taskodoro.dashboards.aiShareSample'
+
+/**
+ * Whether AI dashboard requests may include a sample of note titles and fields
+ * (docs/feat-dashboards.md). Off unless the user turned it on.
+ */
+export async function loadAiShareSample(): Promise<boolean> {
+  const { value } = await Preferences.get({ key: AI_SHARE_SAMPLE_KEY })
+  return value === 'true'
+}
+
+export async function saveAiShareSample(share: boolean): Promise<void> {
+  await Preferences.set({ key: AI_SHARE_SAMPLE_KEY, value: String(share) })
+}
+
 const SYNC_STATE_KEY = 'taskodoro.sync.state'
 
 /**

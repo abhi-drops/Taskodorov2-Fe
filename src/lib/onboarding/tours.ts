@@ -146,6 +146,27 @@ export const FEATURE_TOURS: Tour[] = [
     ],
   },
   {
+    id: 'dashboards',
+    flagKey: 'tour.dashboards',
+    matchPath: (path) => path === '/apps/dashboards',
+    steps: [
+      {
+        title: 'Dashboards',
+        body: 'Charts and numbers built from the notes and history in this workspace, worked out on this device.',
+      },
+      {
+        selector: '[data-tour="dashboards-presets"]',
+        title: 'Start from a preset',
+        body: 'Pick one to get going, then change any widget in the editor.',
+      },
+      {
+        selector: '[data-tour="dashboards-new"]',
+        title: 'Make your own',
+        body: 'Start blank, from a preset, or describe what you want and let AI build it.',
+      },
+    ],
+  },
+  {
     id: 'search',
     flagKey: 'tour.search',
     matchPath: (path) => path === '/search',

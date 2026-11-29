@@ -12,7 +12,7 @@ import type { SQLiteDBConnection } from '@capacitor-community/sqlite'
  * NOT use the full reset: that would also clear the session mid-sync.
  */
 export async function wipeSyncedData(db: SQLiteDBConnection): Promise<void> {
-  for (const table of ['notes', 'groups', 'workspaces', 'activity_events', 'sync_deleted_events']) {
+  for (const table of ['notes', 'groups', 'workspaces', 'dashboards', 'activity_events', 'sync_deleted_events']) {
     await db.run(`DELETE FROM ${table}`)
   }
   // Built-ins never sync, so the server will never send them back — deleting them here
@@ -24,7 +24,7 @@ export async function wipeSyncedData(db: SQLiteDBConnection): Promise<void> {
 /**
  * Settings' "Reset To Default": puts the app back to how a fresh install looks. It
  * erases **everything** stored on this device, then seeds the starting data again:
- * - the database: every workspace, group and note, the Diary's whole history, and every
+ * - the database: every workspace, group, note and dashboard, the Diary's whole history, and every
  *   template (the user's own are gone; the built-in ones return in their factory form);
  * - Preferences: the signed-in session (so this also signs the user out, on this device
  *   only), the active workspace, and the add-button settings;

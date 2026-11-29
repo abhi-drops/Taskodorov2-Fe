@@ -31,6 +31,17 @@ export const router = createBrowserRouter([
     path: '/apps/diary/:date',
     lazy: async () => ({ Component: (await import('../pages/DiaryDayPage')).default }),
   },
+  // Dashboards is lazy-loaded too: its charts, editor, presets and query engine stay out
+  // of the start-up bundle (docs/feat-dashboards.md).
+  { path: '/apps/dashboards', lazy: async () => ({ Component: (await import('../pages/DashboardsPage')).default }) },
+  {
+    path: '/apps/dashboards/:dashboardId',
+    lazy: async () => ({ Component: (await import('../pages/DashboardPage')).default }),
+  },
+  {
+    path: '/apps/dashboards/:dashboardId/edit',
+    lazy: async () => ({ Component: (await import('../pages/DashboardEditorPage')).default }),
+  },
   { path: '/apps/templates', element: <TemplatesPage /> },
   { path: '/apps/templates/:templateId', element: <TemplateEditorPage /> },
   { path: '/notes/new', element: <NoteEditorPage /> },

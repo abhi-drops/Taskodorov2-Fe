@@ -149,7 +149,8 @@ cancel the pending advance.
 ## Feature tours
 
 `FEATURE_TOURS` in `tours.ts`: note editor, Settings, group settings, Diary, Templates,
-Search. Each is 1 to 2 steps. Anchors added with `data-tour`: `add-note` (the floating "+"
+Dashboards, Search. Each is 1 to 3 steps (Dashboards: an intro, then `dashboards-presets`,
+the empty-state preset gallery, skipped once a dashboard exists, and `dashboards-new`). Anchors added with `data-tour`: `add-note` (the floating "+"
 on mobile, each column's "+" on desktop; the first match wins), `check` (every `CheckCircle`;
 the tour's selector adds `[aria-checked="false"]`), `nav` (`TopNav` / `BottomNav`),
 `note-type`, `note-color`, `group-gear`, `group-on-check`, `group-hide-after`. Only one of

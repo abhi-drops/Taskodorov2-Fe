@@ -2,6 +2,7 @@ import type { Workspace } from './workspace'
 import type { Group } from './group'
 import type { Note } from './note'
 import type { Template } from './template'
+import type { Dashboard } from './dashboard'
 
 /**
  * Wire shapes for `POST /sync` (docs/phase3-sync-plan-from-be.md). Row shapes are
@@ -14,6 +15,8 @@ export type WorkspaceRow = Workspace
 export type GroupRow = Group
 export type NoteRow = Note
 export type TemplateRow = Template
+/** `config` travels verbatim; the server only checks it has a `widgets` array (≤ 40). */
+export type DashboardRow = Dashboard
 
 /**
  * Structurally identical to `lib/db/eventLog.ts`'s `ActivityEvent`. The field unions are
@@ -55,6 +58,9 @@ export interface SyncChanges {
   /** Onboarding flags (`docs/feat-onboarding-sync-from-be.md`). Optional on the wire: only
    *  sent when something is dirty, and an older server's response won't carry it. */
   userState?: UserStateRow[]
+  /** Dashboards (docs/feat-dashboards.md). Optional for the same reason as `userState`;
+   *  at most 100 rows per request. */
+  dashboards?: DashboardRow[]
 }
 
 export interface SyncRequest {

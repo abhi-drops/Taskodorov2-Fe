@@ -16,6 +16,7 @@ import { backfillCompletedAt } from './completedAtBackfill'
 import { DEFAULT_TEMPLATE_CONTENT } from '../templates/builtins'
 import { instantiateTemplate } from '../templates/instantiate'
 import { ensureUserState } from './userStateSchema'
+import { DASHBOARDS_SQL } from './dashboardsSchema'
 import { TEMPLATES_SQL, backfillBuiltinFingerprints, seedBuiltinTemplates } from '../templates/seedBuiltins'
 
 const DB_NAME = 'taskodoro'
@@ -203,6 +204,7 @@ async function initDb(): Promise<SQLiteDBConnection> {
   await db.execute(ACTIVITY_EVENTS_SQL)
   await db.execute(SYNC_DELETED_EVENTS_SQL)
   await db.execute(TEMPLATES_SQL)
+  await db.execute(DASHBOARDS_SQL)
   // Before seedIfEmpty: tells an install that predates onboarding (workspaces, no table
   // yet) apart from a fresh one, which must still see the intro.
   await ensureUserState(db)

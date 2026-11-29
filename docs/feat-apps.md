@@ -1,7 +1,7 @@
 # Feature: Apps
 
-`/apps` (`AppsPage.tsx`) and `/apps/diary` (`DiaryPage.tsx`) are where optional tools
-that sit on top of the board live: Diary, and later Pomodoro. This area was added in
+`/apps` (`AppsPage.tsx`) and the app pages under it are where optional tools that sit on
+top of the board live: Diary, Templates, Dashboards, and later Pomodoro. This area was added in
 Phase 2.7 (`phase2-apps-diary-plan.md`) as the home for Diary (2.8). It is one of the
 three top-level nav items: Home / Settings / Apps.
 
@@ -39,6 +39,13 @@ This follows the same split Settings uses (see `feat-power-tools.md`):
 `/apps/templates` lists workspace templates; `/apps/templates/:templateId` edits one.
 Its chrome (`TemplatesShell`, `TemplatesToolbar`) follows the Diary's, including the
 Apps list toggle at the far left of the toolbar. See `feat-templates.md`.
+
+## Dashboards
+
+`/apps/dashboards` lists the active workspace's dashboards, `/apps/dashboards/:id` shows one
+and `/apps/dashboards/:id/edit` edits it (all three lazy-loaded, like the Diary). Its chrome,
+`DashboardsShell`, is `TemplatesShell`'s shape (workspace switcher and search in the header
+slots on desktop) and reuses `TemplatesToolbar`. See `feat-dashboards.md`.
 
 ## Diary
 

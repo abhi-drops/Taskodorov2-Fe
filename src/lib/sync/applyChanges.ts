@@ -3,6 +3,7 @@ import { upsertWorkspaceFromServer } from '../db/workspaces'
 import { upsertGroupFromServer } from '../db/groups'
 import { upsertNoteFromServer } from '../db/notes'
 import { upsertTemplateFromServer } from '../db/templates'
+import { upsertDashboardFromServer } from '../db/dashboards'
 import { upsertUserStateFromServer } from '../db/userState'
 import { upsertActivityEventFromServer, deleteActivityEventFromServer } from '../db/eventLog'
 import type { SyncChanges } from '../../types/sync'
@@ -36,6 +37,11 @@ export async function applyPulledChanges(db: SQLiteDBConnection, changes: SyncCh
   }
   for (const row of changes.notes) {
     await upsertNoteFromServer(db, row)
+    wrote = true
+  }
+  // Optional: an older server's response doesn't carry dashboards.
+  for (const row of changes.dashboards ?? []) {
+    await upsertDashboardFromServer(db, row)
     wrote = true
   }
   for (const row of changes.templates) {

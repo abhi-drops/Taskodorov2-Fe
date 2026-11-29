@@ -1,6 +1,7 @@
 import { withDb } from './sqlite'
 import { instantiateTemplate } from '../templates/instantiate'
 import { notifyLocalChange } from './localChange'
+import { softDeleteDashboardsForWorkspace } from './dashboards'
 import type { SQLiteDBConnection } from '@capacitor-community/sqlite'
 import type { Workspace } from '../../types/workspace'
 import type { TemplateContent } from '../../types/template'
@@ -126,6 +127,7 @@ export function deleteWorkspace(id: string): Promise<void> {
         [now, now, groupId],
       )
     }
+    await softDeleteDashboardsForWorkspace(db, id, now)
     notifyLocalChange()
   })
 }

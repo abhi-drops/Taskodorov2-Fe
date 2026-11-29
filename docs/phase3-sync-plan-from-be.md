@@ -122,6 +122,28 @@ type ActivityEventRow = {
 }
 ```
 
+**Dashboards** (added 2026-11-29, `feat-dashboards.md`): optional `changes.dashboards` in
+both directions (always present in responses, `[]` when nothing new), at most 100 rows per
+request:
+
+```ts
+interface DashboardRow {
+  id: string
+  workspaceId: string   // must be owned or new in the same request (§5)
+  name: string          // ≤ 200 chars
+  position: number
+  config: object        // stored verbatim; the server only checks it has `widgets` (≤ 40)
+  createdAt: number
+  updatedAt: number
+  deletedAt: number | null
+}
+```
+
+Latest push wins (no `updatedAt` guard), soft delete via `deletedAt`, and `keep_local`
+soft-deletes the account's existing dashboards. The server does not cascade a workspace
+delete to its dashboards; the client sends those soft-deletes itself. Pulled rows carry an
+extra `serverSeq`, which the client ignores.
+
 The server does **no business-logic validation** on any of this beyond structural
 type-checking and the ownership checks in §5 — e.g. it never second-guesses `payload`
 against `type`, or validates enum values. Exactly as decided on the frontend side: sync is

@@ -21,6 +21,7 @@ export {
   ChevronRightIcon,
   CopyIcon as DuplicateIcon,
   ClaudeIcon,
+  DashboardIcon as DashboardsIcon,
   Clock01Icon as PomodoroIcon,
   Delete02Icon as TrashIcon,
   DeliveryBox01Icon as GroupIcon,
@@ -41,14 +42,17 @@ export {
   PauseIcon,
   Pen01Icon as EditIcon,
   PlayIcon,
+  RedoIcon,
   Refresh01Icon as ResetIcon,
   Refresh01Icon as SyncIcon,
+  SaveIcon,
   Settings01Icon as SettingsIcon,
   SparklesIcon as AiGuideIcon,
   StarIcon,
   Sun01Icon as SunIcon,
   // Huge has no empty-circle glyph; "undo" is the closest reading of "unchecked".
   UndoIcon as UncheckedIcon,
+  UndoIcon,
   Upload01Icon as ImportIcon,
 } from '@animateicons/react/huge'
 

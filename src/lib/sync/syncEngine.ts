@@ -3,6 +3,7 @@ import { clearWorkspaceDirty } from '../db/workspaces'
 import { clearGroupDirty } from '../db/groups'
 import { clearNoteDirty } from '../db/notes'
 import { clearTemplateDirty } from '../db/templates'
+import { clearDashboardDirty } from '../db/dashboards'
 import { clearActivityEventDirty, clearPushedEventDeletions } from '../db/eventLog'
 import { clearUserStateDirty } from '../db/userState'
 import { wipeSyncedData } from '../db/reset'
@@ -46,6 +47,7 @@ async function clearReceipt(batch: PushBatch): Promise<void> {
     await clearGroupDirty(db, batch.receipt.groups)
     await clearNoteDirty(db, batch.receipt.notes)
     await clearTemplateDirty(db, batch.receipt.templates)
+    await clearDashboardDirty(db, batch.receipt.dashboards)
     await clearActivityEventDirty(db, batch.receipt.activityEvents)
     await clearPushedEventDeletions(db, batch.receipt.activityEventDeletes)
     await clearUserStateDirty(db, batch.receipt.userState)
