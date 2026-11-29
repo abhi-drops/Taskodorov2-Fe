@@ -23,13 +23,18 @@ function metricLabel({ widget }: Pick<WidgetProps, 'widget'>): string {
   return `${agg} ${field?.label.toLowerCase() ?? metric.field}`
 }
 
-export function StatWidget({ widget, result }: WidgetProps) {
+/**
+ * The number on a stat card. The card itself (its sticky colour and title) is drawn by
+ * `WidgetFrame`, so this is only the figure and the "+N this week" chip.
+ */
+export function StatWidget({ result, thisWeek }: WidgetProps) {
   return (
-    <div className="flex min-h-0 flex-1 items-center gap-2.5">
-      <span className="h-10 w-2 shrink-0 border border-line" style={{ background: seriesColor(widget.style, 0, true) }} />
-      <span className="truncate font-display text-4xl font-bold leading-none text-fg">{formatValue(result.total, result.format)}</span>
-      {widget.query?.groupBy && result.rows.length > 0 && (
-        <span className="mb-0.5 truncate text-xs text-muted">across {result.rows.length}</span>
+    <div className="flex min-h-0 flex-1 flex-wrap items-end gap-x-2.5 gap-y-1">
+      <span className="truncate font-display text-4xl font-bold leading-none text-black">{formatValue(result.total, result.format)}</span>
+      {thisWeek !== undefined && thisWeek > 0 && (
+        <span className="mb-0.5 shrink-0 rounded-card border-2 border-ink bg-white px-1.5 text-xs font-medium text-ink">
+          +{formatValue(thisWeek, result.format)} this week
+        </span>
       )}
     </div>
   )

@@ -62,8 +62,10 @@ tokens: `--chart-<palette>-<1..8>` for `default`, `ocean`, `sunset`, `forest` an
 defined on `:root` with dark values under `:root[data-theme='dark']`. `default` points at
 the `sticky-*` tokens, so it follows the theme on its own. Configs name only a palette and an
 `accent1..8` token; `lib/dashboards/palette.ts` is the one place that turns them into
-`var(...)`. Chart marks are outlined in `line`, and dashboard widgets sit on `paper` with an
-`edge` border; they follow the theme (they are not light islands).
+`var(...)`. In light the non-default palettes are pastels in the sticky family; in dark they
+are vivid, like the sticky colours. Chart marks are outlined in `line`, and chart cards sit on
+`paper` with a `line` edge; they follow the theme. Dashboard **stat cards** are the exception:
+sticky-filled light islands with black text, like note cards.
 
 ## The "light island" rule (read before adding UI)
 

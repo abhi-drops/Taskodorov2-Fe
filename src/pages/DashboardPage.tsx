@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { DashboardsShell } from '../components/DashboardsShell'
 import { TemplatesToolbar, TOOLBAR_BUTTON } from '../components/TemplatesShell'
@@ -6,12 +6,16 @@ import { DANGER_CHIP } from '../components/SidebarPanelLayout'
 import { DashboardView } from '../components/dashboards/DashboardView'
 import { AnimatedIcon } from '../components/ui/AnimatedIcon'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { Tabs } from '../components/ui/Tabs'
+import { Select } from '../components/ui/Select'
+import { usePlatform } from '../lib/platform/usePlatform'
 import { FormError } from '../components/ui/FormError'
 import { DashboardsIcon, EditIcon, ExportIcon, TrashIcon } from '../components/ui/icons'
 import { useDashboard } from '../common_logics/useDashboard'
 import { exportDashboard } from '../common_logics/useDashboards'
 import { useDashboardData, usesActivity } from '../lib/dashboards/useDashboardData'
 import { validateDashboardConfig } from '../lib/dashboards/validate'
+import { DATE_RANGE_OPTIONS, applyDateRangeToConfig, isTimeBased, type DateRange } from '../lib/dashboards/dateRange'
 import { deleteDashboard } from '../lib/db/dashboards'
 import { useTransitionReady } from '../lib/motion/pageTransitions'
 import type { Dashboard } from '../types/dashboard'
@@ -56,6 +60,10 @@ export default function DashboardPage() {
   const { data, fields } = useDashboardData(dashboard?.workspaceId ?? null, usesActivity(config))
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // View-only: never saved, resets when the page is left.
+  const [range, setRange] = useState<DateRange>('saved')
+  const { isMobile } = usePlatform()
+  const shown = useMemo(() => (config ? applyDateRangeToConfig(config, range) : null), [config, range])
   useTransitionReady(status !== 'loading')
 
   if (status === 'loading') {
@@ -114,10 +122,22 @@ export default function DashboardPage() {
         </div>
       </TemplatesToolbar>
 
+      {config && config.widgets.some(isTimeBased) && (
+        <div className="flex flex-wrap items-center gap-3">
+          {/* A phone can't fit five tabs on one line: the native picker instead. */}
+          {isMobile ? (
+            <Select<DateRange> label="Dates" value={range} onChange={setRange} options={DATE_RANGE_OPTIONS} className="flex-1" />
+          ) : (
+            <Tabs options={DATE_RANGE_OPTIONS} value={range} onChange={(v) => setRange(v as DateRange)} />
+          )}
+          {range !== 'saved' && <span className="text-sm text-muted">Applies to charts over time. Not saved.</span>}
+        </div>
+      )}
+
       <FormError message={error} />
 
-      {config ? (
-        <DashboardView config={config} data={data} fields={fields} />
+      {config && shown ? (
+        <DashboardView config={shown} data={data} fields={fields} />
       ) : (
         <InvalidDashboard dashboard={dashboard} errors={validation.ok ? [] : validation.errors} onDelete={() => setConfirmingDelete(true)} />
       )}

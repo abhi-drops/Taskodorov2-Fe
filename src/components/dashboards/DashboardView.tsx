@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { DashboardConfig, DashboardWidget } from '../../types/dashboard'
 import type { DashboardData, FieldContext } from '../../lib/dashboards/fields'
 import { packLayout, readingOrder } from '../../lib/dashboards/layout'
@@ -5,24 +6,61 @@ import { useElementSize } from '../../lib/layout/useElementSize'
 import { usePlatform } from '../../lib/platform/usePlatform'
 import { WIDGET_REGISTRY } from './widgetRegistry'
 import { useWidgetResults, type WidgetOutcome } from './useWidgetResults'
+import { TableWidget } from './simpleWidgets'
+import { WidgetExpandDialog } from './WidgetExpandDialog'
+import { AnimatedIcon } from '../ui/AnimatedIcon'
+import { ExpandIcon, TableIcon } from '../ui/icons'
+import { statColor } from '../../lib/dashboards/palette'
 
 /** One grid row's height: `h` maps to a predictable height. */
 const ROW_UNIT = 88
 const GAP = 12
 /** Below this content width the 12-column grid becomes 6 columns (tablet). */
 const TABLET_WIDTH = 760
+
 interface WidgetFrameProps {
   widget: DashboardWidget
   outcome: WidgetOutcome | undefined
+  /** Stat cards: position among the stat cards, for the automatic colour cycle. */
+  colorIndex?: number
   selected?: boolean
+  /** Edit mode: the whole card selects the widget, and the view-only buttons are hidden. */
   onSelect?: () => void
 }
 
-/** A widget's card: title, then its content, or a loading/error state in its place. */
-export function WidgetFrame({ widget, outcome, selected = false, onSelect }: WidgetFrameProps) {
+/** Types that can flip to a table of their numbers, or open full size. */
+const TABLE_TYPES = ['bar', 'line', 'area', 'pie', 'donut', 'heatmap', 'progress']
+const EXPAND_TYPES = [...TABLE_TYPES, 'table', 'list']
+
+const HEADER_BUTTON =
+  'flex h-6 w-6 items-center justify-center rounded-card border-2 border-ink text-ink shadow-card transition hover:bg-sticky-yellow'
+
+/**
+ * A widget's card. Charts sit on paper with an ink chip edge and their title on a small
+ * chip tab across the top edge, like a group's chip on its column; stat cards are filled
+ * with a sticky colour like a note. View mode adds "show as table" and "expand" buttons.
+ */
+export function WidgetFrame({ widget, outcome, colorIndex, selected = false, onSelect }: WidgetFrameProps) {
   const info = WIDGET_REGISTRY[widget.type]
   const Body = info.component
   const selectable = onSelect !== undefined
+  const isStat = widget.type === 'stat'
+  const [showTable, setShowTable] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const result = outcome?.result
+  const canAct = !selectable && result !== undefined
+
+  const content =
+    outcome === undefined ? (
+      <p className="m-auto text-sm text-muted">Loading…</p>
+    ) : outcome.error !== undefined ? (
+      <p className={`m-auto text-center text-sm ${isStat ? 'text-black/70' : 'text-muted'}`}>{outcome.error}</p>
+    ) : showTable ? (
+      <TableWidget widget={widget} result={outcome.result} />
+    ) : (
+      <Body widget={widget} result={outcome.result} thisWeek={outcome.thisWeek} colorIndex={colorIndex} />
+    )
+
   return (
     <section
       aria-label={widget.title || info.label}
@@ -31,22 +69,52 @@ export function WidgetFrame({ widget, outcome, selected = false, onSelect }: Wid
       tabIndex={selectable ? 0 : undefined}
       role={selectable ? 'button' : undefined}
       aria-pressed={selectable ? selected : undefined}
-      // `relative`: contains the charts' visually hidden data tables (`sr-only` is absolute),
-      // which would otherwise escape a scrolling parent and lengthen the whole page.
-      className={`relative flex h-full min-h-0 min-w-0 flex-col gap-2 border border-edge bg-paper p-3 shadow-card ${
-        selectable ? 'cursor-pointer outline-offset-2 hover:border-line' : ''
-      } ${selected ? 'outline-[3px] outline-accent-purple outline' : ''}`}
+      // `relative`: anchors the title tab and buttons, and contains the charts' hidden data
+      // tables (`sr-only` is absolute), which would otherwise lengthen the whole page.
+      className={`relative flex h-full min-h-0 min-w-0 flex-col rounded-card shadow-card ${
+        isStat ? 'gap-1 border-2 border-ink p-3' : 'border-2 border-line bg-paper p-3 pt-5'
+      } ${selectable ? 'cursor-pointer outline-offset-2' : ''} ${selected ? 'outline-[3px] outline-accent-purple outline' : ''}`}
+      style={isStat ? { background: statColor(widget.style, colorIndex) } : undefined}
     >
-      {widget.type !== 'text' && widget.title && (
-        <h3 className="truncate text-sm font-medium text-fg">{widget.title}</h3>
-      )}
-      {outcome === undefined ? (
-        <p className="m-auto text-sm text-muted">Loading…</p>
-      ) : outcome.error !== undefined ? (
-        <p className="m-auto text-center text-sm text-muted">{outcome.error}</p>
+      {isStat ? (
+        <h3 className="truncate text-sm font-medium text-black/75">{widget.title}</h3>
       ) : (
-        <Body widget={widget} result={outcome.result} />
+        widget.title && (
+          <h3 className="absolute -top-3 left-3 max-w-[calc(100%-6rem)] truncate rounded-card border-2 border-ink bg-white px-2 py-0.5 font-display text-xs font-bold text-ink shadow-card">
+            {widget.title}
+          </h3>
+        )
       )}
+
+      {canAct && (TABLE_TYPES.includes(widget.type) || EXPAND_TYPES.includes(widget.type)) && (
+        <div className="absolute -top-3 right-3 flex gap-1.5">
+          {TABLE_TYPES.includes(widget.type) && (
+            <button
+              type="button"
+              onClick={() => setShowTable((v) => !v)}
+              aria-pressed={showTable}
+              aria-label={showTable ? `Show ${widget.title || 'widget'} as a chart` : `Show ${widget.title || 'widget'} as a table`}
+              title={showTable ? 'Show chart' : 'Show as table'}
+              className={`${HEADER_BUTTON} ${showTable ? 'bg-sticky-yellow' : 'bg-white'}`}
+            >
+              <AnimatedIcon icon={TableIcon} size={13} />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            aria-label={`Expand ${widget.title || 'widget'}`}
+            title="Expand"
+            className={`${HEADER_BUTTON} bg-white`}
+          >
+            <AnimatedIcon icon={ExpandIcon} size={13} />
+          </button>
+        </div>
+      )}
+
+      {content}
+
+      {expanded && result && <WidgetExpandDialog widget={widget} result={result} onClose={() => setExpanded(false)} />}
     </section>
   )
 }
@@ -70,11 +138,18 @@ export function DashboardView({ config, data, fields, selectedId = null, onSelec
   const { isMobile } = usePlatform()
   const [ref, { width }] = useElementSize<HTMLDivElement>()
   const results = useWidgetResults(config.widgets, data, fields)
+  // Stat cards without a pinned colour take the next sticky colour in reading order.
+  const statIndex = new Map(
+    readingOrder(config.widgets)
+      .filter((w) => w.type === 'stat')
+      .map((w, i) => [w.id, i]),
+  )
 
   const frame = (widget: DashboardWidget) => (
     <WidgetFrame
       widget={widget}
       outcome={results.get(widget.id)}
+      colorIndex={statIndex.get(widget.id)}
       selected={selectedId === widget.id}
       onSelect={onSelect ? () => onSelect(widget.id) : undefined}
     />
@@ -95,7 +170,8 @@ export function DashboardView({ config, data, fields, selectedId = null, onSelec
           return (
             <div
               key={widget.id}
-              className={pair ? 'col-span-1' : 'col-span-2'}
+              // pt-3: room for the title tab that sits across the card's top edge.
+              className={`pt-3 ${pair ? 'col-span-1' : 'col-span-2'}`}
               style={{ height: Math.max(info.mobileMinHeight, widget.layout.h * ROW_UNIT * (pair ? 0.6 : 0.75)) }}
             >
               {frame(widget)}
@@ -117,7 +193,7 @@ export function DashboardView({ config, data, fields, selectedId = null, onSelec
       style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridAutoRows: ROW_UNIT, gap: GAP }}
     >
       {placed.map(({ widget, x, y, w, h }) => (
-        <div key={widget.id} className="min-w-0" style={{ gridColumn: `${x + 1} / span ${w}`, gridRow: `${y + 1} / span ${h}` }}>
+        <div key={widget.id} className="min-w-0 pt-3" style={{ gridColumn: `${x + 1} / span ${w}`, gridRow: `${y + 1} / span ${h}` }}>
           {frame(widget)}
         </div>
       ))}

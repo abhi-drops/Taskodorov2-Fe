@@ -23,3 +23,8 @@ export function seriesColor(style: WidgetStyle | undefined, index: number, singl
   if (single && style?.color) return tokenColor(palette, style.color)
   return `var(--chart-${palette}-${(index % COLOR_TOKENS.length) + 1})`
 }
+
+/** A stat card's fill: its pinned colour, else the next in the palette by its position. */
+export function statColor(style: WidgetStyle | undefined, colorIndex = 0): string {
+  return style?.color ? tokenColor(style.palette ?? 'default', style.color) : seriesColor(style, colorIndex)
+}

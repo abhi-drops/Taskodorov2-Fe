@@ -61,6 +61,22 @@ split out so `sqlite.ts` can import the `CREATE TABLE` without a cycle). UI in
   the config limits and the Overview preset (`lib/dashboards/aiGuide.ts`), so it can't drift.
   `AiGuideDialog` gained a `subject` prop for its dashboard wording.
 - **Pulled rows** carry an extra `serverSeq`; `upsertDashboardFromServer` ignores it.
+- **Look (UI pass, 2026-11-29).** Charts sit on paper cards with a 2px `line` edge and the
+  card shadow; the title is a small white ink-bordered chip across the top edge (like a
+  group's chip on its column). Stat cards are sticky notes: filled with `style.color`, or
+  the next of yellow → coral → blue → green by their order among stat cards (`statColor`,
+  `palette.ts`), black text, and a "+N this week" chip for counts and sums (the same query
+  with `createdAt gt now-7d`, computed in `useWidgetResults`). The pie/donut legend is
+  always below (no beside/below switching), with the total and a unit word in the donut's
+  centre. Charts use 3 dashed grid lines, ink-outlined marks, and a hover/tap tooltip chip
+  (`useChartTooltip` + `ChartTooltip`) instead of SVG `<title>`s.
+- **View-only controls** (never saved): each chart has "show as table" and "expand" (a
+  large dialog with the chart and its numbers) buttons on its top edge, hidden in the
+  editor. The view page has a date-range switch (As saved / 7 / 30 / 90 days / All time;
+  a `Select` on phones) that rewrites only time-based widgets' `createdAt` filters
+  (`lib/dashboards/dateRange.ts`); totals are left alone.
+- **Hidden data tables** are wrapped in a `sr-only` div: a `<caption>` lays out outside the
+  table's own box, so `sr-only` on the table left the widget title printed over the chart.
 - **AI wait time.** The backend allows 80 s per model call and a 95 s overall deadline
   (backend `docs/feat-dashboards.md`). The client sets no timeout of its own (the user can
   Cancel), and the loading text says "a minute or more" and steps through its messages

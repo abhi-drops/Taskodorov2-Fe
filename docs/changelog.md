@@ -30,6 +30,12 @@ from each entry. See `CLAUDE.md` for the rule on keeping this updated.
   below choice was made from the chart box, which the legend's move then resized, so it
   flipped back and forth. It is now decided from the whole widget body, and every chart's
   SVG is absolutely placed inside its measured box so a drawn chart can't resize it.
+- **Follow-up (same day): UI pass.** Fixed every chart's title being printed a second
+  time over the chart (the screen-reader table's caption escaped `sr-only`). Stat cards are
+  now sticky notes (auto yellow/coral/blue/green, "+N this week" chip); charts get chip
+  frames with a title tab, pastel light palettes, cleaner bars and donut (legend below,
+  total + unit in the centre), and tooltip chips. New view-only controls: show as table,
+  expand, and a date-range switch. See "As built" in `docs/feat-dashboards.md`.
 - **Templates AI Guide:** not affected (`AiGuideDialog` only gained an optional `subject`
   prop for the dashboard wording; the template file format is unchanged).
 

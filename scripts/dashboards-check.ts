@@ -6,6 +6,7 @@ import { runQuery, parseDateValue } from '../src/lib/dashboards/query'
 import { buildFieldContext, type DashboardData } from '../src/lib/dashboards/fields'
 import { validateDashboardConfig } from '../src/lib/dashboards/validate'
 import { DASHBOARD_PRESETS } from '../src/lib/dashboards/presets'
+import { applyDateRange, isTimeBased } from '../src/lib/dashboards/dateRange'
 import type { Note } from '../src/types/note'
 import type { Group } from '../src/types/group'
 import type { ActivityEvent } from '../src/lib/db/eventLog'
@@ -129,5 +130,17 @@ for (const [config, pattern] of bad) {
   const result = validateDashboardConfig(config)
   assert.ok(!result.ok && result.errors.some((e) => pattern.test(e)), `expected ${pattern} for ${JSON.stringify(config)}`)
 }
+
+// Date-range switch: only time-based widgets change; their createdAt filters are replaced.
+const total = { id: 't', type: 'stat' as const, title: 'Notes', layout: { x: 0, y: 0, w: 3, h: 2 }, query: { source: 'notes' as const } }
+const trend = {
+  id: 'l', type: 'line' as const, title: 'Created', layout: { x: 0, y: 0, w: 6, h: 4 },
+  query: { source: 'activity' as const, groupBy: 'day' as const, filters: [{ field: 'createdAt', op: 'gt' as const, value: 'now-30d' }, { field: 'action', op: 'eq' as const, value: 'created' }] },
+}
+assert.equal(isTimeBased(total), false)
+assert.equal(applyDateRange(total, '7d'), total)
+assert.deepEqual(applyDateRange(trend, '7d').query!.filters, [{ field: 'action', op: 'eq', value: 'created' }, { field: 'createdAt', op: 'gt', value: 'now-7d' }])
+assert.deepEqual(applyDateRange(trend, 'all').query!.filters, [{ field: 'action', op: 'eq', value: 'created' }])
+assert.equal(applyDateRange(trend, 'saved'), trend)
 
 console.log('dashboards-check: all assertions passed')

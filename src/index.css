@@ -70,7 +70,8 @@
 /* Dashboard chart palettes (docs/feat-dashboards.md, "Palette"). A config only ever names a
    palette + an `accent1..8` token; `lib/dashboards/palette.ts` turns that into
    `var(--chart-<palette>-<n>)`, so dark mode and contrast are decided here, never in a
-   config. `default` leads with the four sticky colours (already theme-aware). Chart marks
+   config. `default` leads with the four sticky colours (already theme-aware); the others are
+   pastels in the same family in light, and vivid in dark like the sticky colours. Chart marks
    carry a `line`-coloured outline, the same ink edge as the chips, so the light sticky
    colours still read against `paper`. */
 :root {
@@ -82,38 +83,38 @@
   --chart-default-6: #fb923c;
   --chart-default-7: #2dd4bf;
   --chart-default-8: #94a3b8;
-  --chart-ocean-1: #0ea5e9;
-  --chart-ocean-2: #1e40af;
-  --chart-ocean-3: #22d3ee;
-  --chart-ocean-4: #2563eb;
-  --chart-ocean-5: #67e8f9;
-  --chart-ocean-6: #0369a1;
-  --chart-ocean-7: #7dd3fc;
-  --chart-ocean-8: #0891b2;
-  --chart-sunset-1: #f97316;
-  --chart-sunset-2: #e11d48;
-  --chart-sunset-3: #facc15;
-  --chart-sunset-4: #db2777;
-  --chart-sunset-5: #fdba74;
-  --chart-sunset-6: #b91c1c;
-  --chart-sunset-7: #fcd34d;
-  --chart-sunset-8: #9d174d;
-  --chart-forest-1: #16a34a;
-  --chart-forest-2: #84cc16;
-  --chart-forest-3: #15803d;
-  --chart-forest-4: #bef264;
-  --chart-forest-5: #047857;
-  --chart-forest-6: #4d7c0f;
-  --chart-forest-7: #86efac;
-  --chart-forest-8: #166534;
-  --chart-mono-1: #3c3c3c;
-  --chart-mono-2: #6b6b6b;
-  --chart-mono-3: #9a9a9a;
-  --chart-mono-4: #c4c4c4;
-  --chart-mono-5: #525252;
-  --chart-mono-6: #828282;
-  --chart-mono-7: #b0b0b0;
-  --chart-mono-8: #262626;
+  --chart-ocean-1: #96c3f7;
+  --chart-ocean-2: #8fd6e6;
+  --chart-ocean-3: #b9c4fb;
+  --chart-ocean-4: #7fb2ee;
+  --chart-ocean-5: #bfe8f3;
+  --chart-ocean-6: #a6b8f2;
+  --chart-ocean-7: #d4e8ff;
+  --chart-ocean-8: #7ccbdc;
+  --chart-sunset-1: #ff9aa8;
+  --chart-sunset-2: #ffb98a;
+  --chart-sunset-3: #fbe05d;
+  --chart-sunset-4: #f7a6c4;
+  --chart-sunset-5: #ffcfa3;
+  --chart-sunset-6: #f59393;
+  --chart-sunset-7: #ffe09a;
+  --chart-sunset-8: #e9a5d2;
+  --chart-forest-1: #c0ff91;
+  --chart-forest-2: #a3e3b0;
+  --chart-forest-3: #dcf5a0;
+  --chart-forest-4: #8fd8aa;
+  --chart-forest-5: #bfe88f;
+  --chart-forest-6: #b2dcc4;
+  --chart-forest-7: #e8f7b8;
+  --chart-forest-8: #9fd09a;
+  --chart-mono-1: #7a7a7a;
+  --chart-mono-2: #9a9a9a;
+  --chart-mono-3: #b5b5b5;
+  --chart-mono-4: #cfcfcf;
+  --chart-mono-5: #8a8a8a;
+  --chart-mono-6: #a8a8a8;
+  --chart-mono-7: #c2c2c2;
+  --chart-mono-8: #dcdcdc;
 }
 
 :root[data-theme='dark'] {

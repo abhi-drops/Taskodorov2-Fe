@@ -34,6 +34,7 @@ export {
   InstagramIcon,
   LayoutTemplateIcon as TemplatesIcon,
   Loading02Icon as SyncingIcon,
+  MaximizeScreenIcon as ExpandIcon,
   Menu01Icon as MenuIcon,
   Megaphone01Icon as WhatsNewIcon,
   Message01Icon as FeedbackIcon,
@@ -48,6 +49,7 @@ export {
   SaveIcon,
   Settings01Icon as SettingsIcon,
   SparklesIcon as AiGuideIcon,
+  TableIcon,
   StarIcon,
   Sun01Icon as SunIcon,
   // Huge has no empty-circle glyph; "undo" is the closest reading of "unchecked".
