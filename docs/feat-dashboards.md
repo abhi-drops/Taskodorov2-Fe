@@ -86,6 +86,13 @@ split out so `sqlite.ts` can import the `CREATE TABLE` without a cycle). UI in
   transitioned transform; lines draw on and pies turn in, replayed when the data changes
   (keyed on a data signature); stat numbers count up (`useCountUp`); heatmap cells fade in
   across the weeks and cross-fade colour.
+- **Hover** (same day; `.dash-card`, `.dash-mark`, `.dash-slice` … in `index.css`, off
+  under reduced motion): a card lifts 1-2px with a deeper hard shadow and its stripes drift
+  (the CSS tile is sized to one seamless repeat, 12.728px; the SVG pattern slides a group of
+  two lines one tile apart); stat titles/numbers and chart title tabs grow 5-8%; a hovered
+  bar lifts 3px with its value label growing to 12px; donut/pie slices nudge 4px outward;
+  heatmap cells, legend items and list rows grow; table rows highlight. Tap does the same on
+  touch.
 - **View-only controls** (never saved): each chart has "show as table" and "expand" (a
   large dialog with the chart and its numbers) buttons on its top edge, hidden in the
   editor. The view page has a date-range switch (As saved / 7 / 30 / 90 days / All time;

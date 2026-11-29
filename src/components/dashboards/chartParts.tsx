@@ -29,7 +29,7 @@ export function ChartLegend({ items }: { items: { key: string; label: string; co
   return (
     <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-body">
       {items.map((item) => (
-        <li key={item.key} className="flex min-w-0 items-center gap-1.5">
+        <li key={item.key} className="dash-grow-text flex min-w-0 items-center gap-1.5">
           <span className="h-3 w-3 shrink-0 border-2 border-line" style={{ background: item.color }} />
           <span className="max-w-[10rem] truncate">{item.label}</span>
           {item.value !== undefined && <span className="font-medium text-fg">{item.value}</span>}
@@ -65,7 +65,11 @@ export function PatternDefs({ id }: { id: string }) {
   return (
     <defs>
       <pattern id={`${id}-stripes`} width={9} height={9} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line x1={0} y1={0} x2={0} y2={9} stroke="#000" strokeOpacity={0.11} strokeWidth={2} />
+        {/* Two lines one tile apart, so the hover drift (a 9px slide) loops seamlessly. */}
+        <g className="dash-stripe-tile">
+          <line x1={0} y1={0} x2={0} y2={9} stroke="#000" strokeOpacity={0.11} strokeWidth={2} />
+          <line x1={-9} y1={0} x2={-9} y2={9} stroke="#000" strokeOpacity={0.11} strokeWidth={2} />
+        </g>
       </pattern>
     </defs>
   )

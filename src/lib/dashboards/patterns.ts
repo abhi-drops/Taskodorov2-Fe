@@ -14,7 +14,9 @@ const INK = 'rgba(0, 0, 0, 0.11)'
 /** CSS variables for an element with the `dash-pattern` class. */
 export const PATTERN_STYLE = {
   '--pattern': `repeating-linear-gradient(135deg, ${INK} 0 2px, transparent 2px 9px)`,
-  '--pattern-size': 'auto',
+  // One seamless tile (9px stripe period across 135° = 9·√2 along each axis), so the hover
+  // drift in index.css can loop without a seam.
+  '--pattern-size': '12.728px 12.728px',
 } as CSSProperties
 
 /** `fill` for the SVG version, defined by `<PatternDefs id>` in the same svg. */

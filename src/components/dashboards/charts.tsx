@@ -78,38 +78,40 @@ export function BarChart({ widget, result }: WidgetProps) {
             const w = ((width - labelW - valueW) * row.value) / max
             const y = i * band + (band - barH) / 2
             return (
-              <g key={row.key} {...markProps({ x: labelW + w / 2, y, label: row.label, value: value(row.value) })}>
+              <g key={row.key} className="dash-mark" {...markProps({ x: labelW + w / 2, y, label: row.label, value: value(row.value) })}>
                 <rect x={0} y={i * band} width={width} height={band} fill="transparent" />
                 <text x={labelW - 8} y={y + barH / 2} dy="0.35em" textAnchor="end" fontSize={11} className={AXIS_TEXT}>
                   {shorten(row.label, 18)}
                 </text>
-                {[color(i), stripes].map((fill, layer) => (
-                  <rect
-                    key={layer}
-                    className="dash-rect-x"
-                    x={labelW}
-                    y={y}
-                    width={Math.max(w, 1)}
-                    height={barH}
-                    fill={fill}
-                    stroke={layer === 0 ? STROKE : 'none'}
-                    strokeWidth={1.5}
-                    style={{ ...enterDelay(i), width: Math.max(w, 1) }}
-                  />
-                ))}
-                {showLabels && (
-                  <text
-                    x={0}
-                    y={y + barH / 2}
-                    dy="0.35em"
-                    fontSize={11}
-                    fontWeight={600}
-                    className="dash-label fill-current text-fg"
-                    style={{ transform: `translateX(${labelW + w + 5}px)` }}
-                  >
-                    {value(row.value)}
-                  </text>
-                )}
+                <g className="dash-lift dash-lift-x">
+                  {[color(i), stripes].map((fill, layer) => (
+                    <rect
+                      key={layer}
+                      className="dash-rect-x"
+                      x={labelW}
+                      y={y}
+                      width={Math.max(w, 1)}
+                      height={barH}
+                      fill={fill}
+                      stroke={layer === 0 ? STROKE : 'none'}
+                      strokeWidth={1.5}
+                      style={{ ...enterDelay(i), width: Math.max(w, 1) }}
+                    />
+                  ))}
+                  {showLabels && (
+                    <text
+                      x={0}
+                      y={y + barH / 2}
+                      dy="0.35em"
+                      fontSize={11}
+                      fontWeight={600}
+                      className="dash-label fill-current text-fg"
+                      style={{ transform: `translateX(${labelW + w + 5}px)` }}
+                    >
+                      {value(row.value)}
+                    </text>
+                  )}
+                </g>
               </g>
             )
           })}
@@ -146,41 +148,44 @@ export function BarChart({ widget, result }: WidgetProps) {
             // The value sits inside the bar's top when there's room, otherwise just above.
             const inside = h >= 20 && barW >= 22
             return (
-              <g key={row.key} {...markProps({ x: x + barW / 2, y: barTop, label: row.label, value: value(row.value) })}>
+              <g key={row.key} className="dash-mark" {...markProps({ x: x + barW / 2, y: barTop, label: row.label, value: value(row.value) })}>
                 <rect x={left + i * band} y={top} width={band} height={plotH} fill="transparent" />
                 {/* Always drawn (0 tall at zero), so a change from zero still glides. The
                     pattern is a second rect on top, in user space, so it never stretches. */}
-                {[color(i), stripes].map((fill, layer) => (
-                  <rect
-                    key={layer}
-                    className="dash-rect-y"
-                    x={x}
-                    y={barTop}
-                    width={barW}
-                    height={h}
-                    fill={fill}
-                    stroke={layer === 0 && h > 0 ? STROKE : 'none'}
-                    strokeWidth={1.5}
-                    style={{ ...enterDelay(i), '--base': `${top + plotH}px`, y: barTop, height: h } as CSSProperties}
-                  />
-                ))}
-                {showLabels && row.value > 0 && (
-                  // Positioned by a transitioned transform (text has no animatable `y`), so
-                  // the value rides along as its bar glides to a new height.
-                  <text
-                    x={x + barW / 2}
-                    y={0}
-                    textAnchor="middle"
-                    fontSize={10}
-                    fontWeight={700}
-                    className={`dash-fade dash-label ${inside ? '' : 'fill-current text-fg'}`}
-                    fill={inside ? '#000' : undefined}
-                    style={{ '--enter-delay': '350ms', transform: `translateY(${inside ? barTop + 13 : barTop - 4}px)` } as CSSProperties}
-                    {...(inside ? halo(color(i)) : {})}
-                  >
-                    {value(row.value)}
-                  </text>
-                )}
+                {/* Bar and its value lift together on hover; the axis label stays put. */}
+                <g className="dash-lift dash-lift-y">
+                  {[color(i), stripes].map((fill, layer) => (
+                    <rect
+                      key={layer}
+                      className="dash-rect-y"
+                      x={x}
+                      y={barTop}
+                      width={barW}
+                      height={h}
+                      fill={fill}
+                      stroke={layer === 0 && h > 0 ? STROKE : 'none'}
+                      strokeWidth={1.5}
+                      style={{ ...enterDelay(i), '--base': `${top + plotH}px`, y: barTop, height: h } as CSSProperties}
+                    />
+                  ))}
+                  {showLabels && row.value > 0 && (
+                    // Positioned by a transitioned transform (text has no animatable `y`), so
+                    // the value rides along as its bar glides to a new height.
+                    <text
+                      x={x + barW / 2}
+                      y={0}
+                      textAnchor="middle"
+                      fontSize={10}
+                      fontWeight={700}
+                      className={`dash-fade dash-label ${inside ? '' : 'fill-current text-fg'}`}
+                      fill={inside ? '#000' : undefined}
+                      style={{ '--enter-delay': '350ms', transform: `translateY(${inside ? barTop + 13 : barTop - 4}px)` } as CSSProperties}
+                      {...(inside ? halo(color(i)) : {})}
+                    >
+                      {value(row.value)}
+                    </text>
+                  )}
+                </g>
                 {i % labelEvery === 0 && (
                   <text x={x + barW / 2} y={height - 6} textAnchor="middle" fontSize={10} className={AXIS_TEXT}>
                     {shorten(row.label, 12)}
@@ -369,6 +374,15 @@ export function PieChart({ widget, result, donut = false }: WidgetProps & { donu
           return (
             <g
               key={row.key}
+              // Hover nudges the slice 4px outward along its middle angle (not a full ring,
+              // which has no "outward").
+              className="dash-slice"
+              style={
+                {
+                  '--dx': `${rows.length > 1 ? (4 * Math.sin(mid)).toFixed(2) : 0}px`,
+                  '--dy': `${rows.length > 1 ? (-4 * Math.cos(mid)).toFixed(2) : 0}px`,
+                } as CSSProperties
+              }
               {...markProps({
                 x: offsetX + lx,
                 y: offsetY + ly,

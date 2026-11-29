@@ -73,7 +73,7 @@ export function WidgetFrame({ widget, outcome, colorIndex, selected = false, onS
       aria-pressed={selectable ? selected : undefined}
       // `relative`: anchors the title tab and buttons, and contains the charts' hidden data
       // tables (`sr-only` is absolute), which would otherwise lengthen the whole page.
-      className={`relative flex h-full min-h-0 min-w-0 flex-col rounded-card shadow-card ${
+      className={`dash-card relative flex h-full min-h-0 min-w-0 flex-col rounded-card shadow-card ${
         isStat ? 'dash-pattern gap-1 border-2 border-ink p-3' : 'border-2 border-line bg-paper p-3 pt-5'
       } ${selectable ? 'cursor-pointer outline-offset-2' : ''} ${selected ? 'outline-[3px] outline-accent-purple outline' : ''}`}
       style={
@@ -86,10 +86,10 @@ export function WidgetFrame({ widget, outcome, colorIndex, selected = false, onS
       }
     >
       {isStat ? (
-        <h3 className="truncate text-sm font-medium text-black/75">{widget.title}</h3>
+        <h3 className="dash-pop truncate text-sm font-medium text-black/75">{widget.title}</h3>
       ) : (
         widget.title && (
-          <h3 className="absolute -top-3 left-3 max-w-[calc(100%-6rem)] truncate rounded-card border-2 border-ink bg-white px-2 py-0.5 font-display text-xs font-bold text-ink shadow-card">
+          <h3 className="dash-tab absolute -top-3 left-3 max-w-[calc(100%-6rem)] truncate rounded-card border-2 border-ink bg-white px-2 py-0.5 font-display text-xs font-bold text-ink shadow-card">
             {widget.title}
           </h3>
         )

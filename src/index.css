@@ -233,10 +233,100 @@
   animation: dash-turn 520ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 .dash-cell {
-  transition: fill 300ms ease-out;
+  transition:
+    fill 300ms ease-out,
+    transform 150ms ease-out;
 }
 .dash-label {
-  transition: transform 450ms cubic-bezier(0.2, 0, 0, 1);
+  transition:
+    transform 450ms cubic-bezier(0.2, 0, 0, 1),
+    font-size 150ms ease-out;
+}
+
+/* Dashboard hover. A card lifts a pixel or two with a deeper hard shadow (the chips' hover
+   language), its stripes start to drift, and its title/number grow a touch; inside a chart
+   the hovered mark lifts or nudges out and its value label grows. Tap does the same on
+   touch. Off under reduced motion. One stripe tile is 9px across the stripes, i.e. 9·√2 ≈
+   12.728px along x for the 135° CSS gradient, so the drift loops without a seam. */
+@keyframes dash-stripe-drift {
+  to {
+    background-position: 12.728px 0;
+  }
+}
+@keyframes dash-stripe-tile {
+  to {
+    transform: translateX(9px);
+  }
+}
+.dash-card {
+  transition:
+    transform 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+.dash-card:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 3px 6px 0 0 rgba(0, 0, 0, 0.22);
+}
+.dash-card.dash-pattern:hover::after {
+  animation: dash-stripe-drift 1.6s linear infinite;
+}
+.dash-card:hover .dash-stripe-tile {
+  animation: dash-stripe-tile 1.6s linear infinite;
+}
+.dash-pop,
+.dash-pop-lg,
+.dash-tab {
+  transition: transform 160ms ease-out;
+}
+.dash-pop {
+  transform-origin: left center;
+}
+.dash-pop-lg {
+  transform-origin: left bottom;
+}
+.dash-tab {
+  transform-origin: left center;
+}
+.dash-card:hover .dash-pop {
+  transform: scale(1.05);
+}
+.dash-card:hover .dash-pop-lg {
+  transform: scale(1.08);
+}
+.dash-card:hover .dash-tab {
+  transform: translateY(-1px) scale(1.05);
+}
+.dash-lift {
+  transition: transform 150ms ease-out;
+}
+.dash-mark:hover .dash-lift-y {
+  transform: translateY(-3px);
+}
+.dash-mark:hover .dash-lift-x {
+  transform: translateX(3px);
+}
+.dash-mark:hover .dash-label {
+  font-size: 12px;
+}
+.dash-slice {
+  transition: transform 150ms ease-out;
+}
+.dash-slice:hover {
+  transform: translate(var(--dx), var(--dy));
+}
+.dash-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.dash-cell:hover {
+  transform: scale(1.35);
+}
+.dash-grow-text {
+  transition: transform 150ms ease-out;
+  transform-origin: left center;
+}
+.dash-grow-text:hover {
+  transform: scale(1.06);
 }
 @media (prefers-reduced-motion: reduce) {
   .dash-enter,
@@ -246,9 +336,30 @@
   .dash-draw,
   .dash-fade,
   .dash-turn,
-  .dash-label {
-    animation: none;
+  .dash-label,
+  .dash-card,
+  .dash-card::after,
+  .dash-stripe-tile,
+  .dash-pop,
+  .dash-pop-lg,
+  .dash-tab,
+  .dash-lift,
+  .dash-slice,
+  .dash-cell,
+  .dash-grow-text {
+    animation: none !important;
     transition: none;
+  }
+  .dash-card:hover,
+  .dash-card:hover .dash-pop,
+  .dash-card:hover .dash-pop-lg,
+  .dash-card:hover .dash-tab,
+  .dash-mark:hover .dash-lift-y,
+  .dash-mark:hover .dash-lift-x,
+  .dash-slice:hover,
+  .dash-cell:hover,
+  .dash-grow-text:hover {
+    transform: none;
   }
 }
 

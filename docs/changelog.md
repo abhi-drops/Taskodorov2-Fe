@@ -42,6 +42,9 @@ from each entry. See `CLAUDE.md` for the rule on keeping this updated.
   earlier per-series mix of patterns looked inconsistent). Widgets
   animate in on load, bars and progress bars glide on data changes, lines draw on, pies turn
   in, and stat numbers count up; all off under reduced motion.
+- **Follow-up (same day): hover.** Cards lift with drifting stripes and slightly larger
+  titles/numbers; hovered bars lift, slices nudge out, labels, legend items, heatmap cells
+  and list rows grow; table rows highlight. Off under reduced motion.
 - **Templates AI Guide:** not affected (`AiGuideDialog` only gained an optional `subject`
   prop for the dashboard wording; the template file format is unchanged).
 

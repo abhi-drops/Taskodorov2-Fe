@@ -33,9 +33,9 @@ export function StatWidget({ result, thisWeek }: WidgetProps) {
   const total = useCountUp(result.total)
   return (
     <div className="flex min-h-0 flex-1 flex-wrap items-end gap-x-2.5 gap-y-1">
-      <span className="truncate font-display text-4xl font-bold leading-none text-black tabular-nums">{formatValue(total, result.format)}</span>
+      <span className="dash-pop-lg truncate font-display text-4xl font-bold leading-none text-black tabular-nums">{formatValue(total, result.format)}</span>
       {thisWeek !== undefined && thisWeek > 0 && (
-        <span className="mb-0.5 shrink-0 rounded-card border-2 border-ink bg-white px-1.5 text-xs font-medium text-ink">
+        <span className="dash-pop mb-0.5 shrink-0 rounded-card border-2 border-ink bg-white px-1.5 text-xs font-medium text-ink">
           +{formatValue(thisWeek, result.format)} this week
         </span>
       )}
@@ -53,10 +53,10 @@ export function ProgressWidget({ widget, result }: WidgetProps) {
       {rows.map((row, i) => {
         const fraction = Math.min(1, Math.max(0, row.value / denominator))
         return (
-          <li key={row.key} className="flex flex-col gap-1">
+          <li key={row.key} className="group/row flex flex-col gap-1">
             <div className="flex justify-between gap-2 text-xs">
-              <span className="truncate text-body">{row.key === 'all' ? widget.title : row.label}</span>
-              <span className="shrink-0 font-medium text-fg">{formatValue(row.value, result.format)}</span>
+              <span className="origin-left truncate text-body transition-transform duration-150 group-hover/row:scale-105 motion-reduce:transition-none">{row.key === 'all' ? widget.title : row.label}</span>
+              <span className="origin-right shrink-0 font-medium text-fg transition-transform duration-150 group-hover/row:scale-110 motion-reduce:transition-none">{formatValue(row.value, result.format)}</span>
             </div>
             <div
               className="h-3 border-2 border-line bg-hairline"
@@ -96,7 +96,7 @@ export function TableWidget({ widget, result }: WidgetProps) {
         </thead>
         <tbody>
           {result.rows.map((row) => (
-            <tr key={row.key} className="border-b border-hairline">
+            <tr key={row.key} className="border-b border-hairline transition-colors hover:bg-hairline">
               <td className="max-w-[16rem] truncate py-1.5 pr-3 text-body">{row.label}</td>
               <td className="py-1.5 text-right font-medium text-fg">{formatValue(row.value, result.format)}</td>
             </tr>
@@ -113,7 +113,7 @@ export function ListWidget({ widget, result }: WidgetProps) {
   return (
     <ol className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1" aria-label={widget.title}>
       {result.rows.map((row, i) => (
-        <li key={row.key} className="flex items-center gap-2 text-sm">
+        <li key={row.key} className="dash-grow-text flex items-center gap-2 text-sm">
           <span
             className="flex h-5 w-5 shrink-0 items-center justify-center border-2 border-ink font-display text-[11px] font-bold text-black"
             style={{ background: seriesColor(widget.style, i, !!widget.style?.color) }}
@@ -121,7 +121,7 @@ export function ListWidget({ widget, result }: WidgetProps) {
             {i + 1}
           </span>
           <span className="min-w-0 flex-1 truncate text-body">{row.label}</span>
-          <span className="shrink-0 font-medium text-fg">{formatValue(row.value, result.format)}</span>
+          <span className="origin-right shrink-0 font-medium text-fg transition-transform duration-150 group-hover/row:scale-110 motion-reduce:transition-none">{formatValue(row.value, result.format)}</span>
         </li>
       ))}
     </ol>
