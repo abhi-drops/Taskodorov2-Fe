@@ -7,6 +7,8 @@ import { buildFieldContext, type DashboardData } from '../src/lib/dashboards/fie
 import { validateDashboardConfig } from '../src/lib/dashboards/validate'
 import { DASHBOARD_PRESETS } from '../src/lib/dashboards/presets'
 import { applyDateRange, isTimeBased } from '../src/lib/dashboards/dateRange'
+import { autoSpot } from '../src/lib/dashboards/editConfig'
+import { SUBJECTS, TIME_OPTIONS, QUICK_STARTS, addClause, autoTitle, readFilters, setSubject, setTime } from '../src/lib/dashboards/sentence'
 import type { Note } from '../src/types/note'
 import type { Group } from '../src/types/group'
 import type { ActivityEvent } from '../src/lib/db/eventLog'
@@ -148,5 +150,32 @@ assert.equal(applyDateRange(total, '7d'), total)
 assert.deepEqual(applyDateRange(trend, '7d').query!.filters, [{ field: 'action', op: 'eq', value: 'created' }, { field: 'createdAt', op: 'gt', value: 'now-7d' }])
 assert.deepEqual(applyDateRange(trend, 'all').query!.filters, [{ field: 'action', op: 'eq', value: 'created' }])
 assert.equal(applyDateRange(trend, 'saved'), trend)
+
+// Sentence model: reads queries back into phrases and edits them without losing conditions.
+const doneWeek = QUICK_STARTS[0].query
+const read = readFilters(doneWeek)
+assert.equal(read.subject.id, 'checks')
+assert.equal(read.time.id, '7d')
+assert.equal(read.other, 0)
+assert.equal(autoTitle(doneWeek), 'Notes checked, last 7 days')
+const toNotes = setSubject(doneWeek, SUBJECTS.find((x) => x.id === 'checked')!)
+assert.equal(toNotes.source, 'notes')
+assert.deepEqual(toNotes.filters, [{ field: 'completed', op: 'eq', value: true }, { field: 'createdAt', op: 'gt', value: 'now-7d' }])
+const withGroup = addClause(toNotes, 'group', 'Todo')
+assert.deepEqual(readFilters(withGroup).clauses, [{ kind: 'group', index: 2, value: 'Todo' }])
+assert.equal(setTime(withGroup, TIME_OPTIONS[0]).filters!.some((f) => f.field === 'createdAt'), false)
+assert.equal(autoTitle({ source: 'notes', groupBy: 'group' }), 'Notes by group')
+assert.equal(readFilters({ source: 'notes', filters: [{ field: 'title', op: 'eq', value: 'x' }] }).other, 1)
+for (const q of QUICK_STARTS) q.query.filters?.forEach((f) => assert.ok(f.field))
+
+// Auto placement: the first free spot from the top left, at the widget's own size.
+const grid = (ws: [string, number, number, number, number][]) => ({
+  version: 1 as const,
+  columns: 12,
+  widgets: ws.map(([id, x, y, w, h]) => ({ id, type: 'text' as const, title: id, layout: { x, y, w, h } })),
+})
+assert.deepEqual(autoSpot(grid([['a', 0, 0, 6, 2], ['b', 6, 4, 6, 2]]), 'b'), { x: 6, y: 0 })
+assert.deepEqual(autoSpot(grid([['a', 0, 0, 12, 2], ['b', 0, 5, 4, 2]]), 'b'), { x: 0, y: 2 })
+assert.deepEqual(autoSpot(grid([['a', 0, 0, 4, 2], ['b', 8, 0, 4, 2], ['c', 0, 3, 4, 2]]), 'c'), { x: 4, y: 0 })
 
 console.log('dashboards-check: all assertions passed')

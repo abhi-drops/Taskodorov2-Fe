@@ -23,6 +23,7 @@ import { exportDashboard, importErrorMessage, pickDashboardFile } from '../commo
 import { useAiUnavailableReason } from '../common_logics/useAiDashboard'
 import {
   addWidget,
+  autoPlace,
   changeType,
   duplicateWidget,
   moveWidget,
@@ -196,6 +197,7 @@ export default function DashboardEditorPage() {
       onQueryChange={(patch) => editor.edit((c) => patchQuery(c, selected.id, patch))}
       onTypeChange={(type) => editor.edit((c) => changeType(c, selected.id, type))}
       onLayoutChange={(change) => editor.edit((c) => resizeWidget(c, selected.id, change))}
+      onAutoPlace={() => editor.edit((c) => autoPlace(c, selected.id))}
       onDuplicate={() => {
         const result = duplicateWidget(editor.draft, selected.id)
         editor.replace(result.config)

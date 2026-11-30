@@ -1,30 +1,29 @@
 import { Select, type SelectOption } from '../ui/Select'
 import { AnimatedIcon } from '../ui/AnimatedIcon'
-import { CloseIcon, DuplicateIcon, MinusIcon, PlusIcon, TrashIcon } from '../ui/icons'
+import { CloseIcon, PlusIcon } from '../ui/icons'
 import { FIELD_INPUT, FIELD_LABEL } from '../ui/dialogStyles'
-import { DANGER_CHIP, CHIP } from '../SidebarPanelLayout'
+import { CHIP } from '../SidebarPanelLayout'
 import { WIDGET_REGISTRY } from './widgetRegistry'
+import { WidgetSentence } from './WidgetSentence'
+import { WidgetLook } from './WidgetLook'
+import { titleFollowsSentence } from '../../lib/dashboards/sentence'
+import { autoSpot } from '../../lib/dashboards/editConfig'
 import {
   AGGREGATES,
-  COLOR_TOKENS,
-  PALETTES,
   QUERY_SOURCES,
   WIDGET_TYPES,
   type Aggregate,
-  type ColorToken,
   type DashboardConfig,
   type DashboardWidget,
   type FilterOp,
   type FilterValue,
   type GroupBy,
-  type Palette,
   type QuerySource,
   type WidgetFilter,
   type WidgetQuery,
   type WidgetType,
 } from '../../types/dashboard'
 import { categoryValues, fieldsFor, findField, metricFields, type DashboardData, type FieldContext, type FieldDef } from '../../lib/dashboards/fields'
-import { PALETTE_LABELS, tokenColor } from '../../lib/dashboards/palette'
 import { MAX_FILTERS } from '../../lib/dashboards/validate'
 
 const SOURCE_LABELS: Record<QuerySource, string> = { notes: 'Notes', groups: 'Groups', activity: 'Activity history' }
@@ -87,26 +86,6 @@ function defaultValue(field: FieldDef | undefined, op: FilterOp, values: string[
   if (field.kind === 'number') return op === 'between' ? [0, 10] : 0
   if (op === 'in') return values.slice(0, 1)
   return values[0] ?? ''
-}
-
-function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
-  const button = 'flex h-7 w-7 items-center justify-center border-2 border-ink bg-white text-ink shadow-card disabled:opacity-40'
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-xs font-medium text-body">{label}</span>
-      <div className="flex items-center gap-1.5">
-        <button type="button" aria-label={`Decrease ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)} className={button}>
-          <AnimatedIcon icon={MinusIcon} size={14} />
-        </button>
-        <span className="w-6 text-center text-sm font-medium text-fg" aria-live="polite">
-          {value}
-        </span>
-        <button type="button" aria-label={`Increase ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)} className={button}>
-          <AnimatedIcon icon={PlusIcon} size={14} />
-        </button>
-      </div>
-    </div>
-  )
 }
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
@@ -228,6 +207,8 @@ interface WidgetFormProps {
   onQueryChange: (patch: Partial<WidgetQuery>) => void
   onTypeChange: (type: WidgetType) => void
   onLayoutChange: (change: Partial<{ x: number; w: number; h: number }>) => void
+  /** Move the widget to the first free spot ("Auto" in Look). */
+  onAutoPlace: () => void
   onDuplicate: () => void
   onDelete: () => void
 }
@@ -247,12 +228,12 @@ export function WidgetForm({
   onQueryChange,
   onTypeChange,
   onLayoutChange,
+  onAutoPlace,
   onDuplicate,
   onDelete,
 }: WidgetFormProps) {
   const query = widget.query
   const style = widget.style ?? {}
-  const isChart = ['bar', 'line', 'area', 'pie', 'donut'].includes(widget.type)
   const setStyle = (patch: Partial<typeof style>) => {
     const next = { ...style, ...patch }
     for (const key of Object.keys(next) as (keyof typeof next)[]) if (next[key] === undefined) delete next[key]
@@ -274,7 +255,7 @@ export function WidgetForm({
   const groupByOptions = GROUP_BY_OPTIONS[source]
 
   return (
-    <div className="flex flex-col gap-4 text-left">
+    <div className="flex flex-col gap-6 text-left">
       {errors.length > 0 && (
         <ul className="list-disc rounded-card bg-sticky-coral/15 py-2 pl-7 pr-3 text-sm text-sticky-coral">
           {errors.map((e) => (
@@ -286,16 +267,19 @@ export function WidgetForm({
       <label className="flex flex-col gap-1.5">
         <span className={FIELD_LABEL}>Title</span>
         <input value={widget.title} onChange={(e) => onChange({ title: e.target.value })} maxLength={200} className={FIELD_INPUT} />
+        {widget.type !== 'text' && titleFollowsSentence(widget) && (
+          <span className="text-xs text-muted">Follows the sentence below until you type your own.</span>
+        )}
       </label>
 
-      <Select<WidgetType>
-        label="Type"
-        value={widget.type}
-        onChange={onTypeChange}
-        options={WIDGET_TYPES.map((t) => ({ value: t, label: WIDGET_REGISTRY[t].label }))}
-      />
-
       {widget.type === 'text' ? (
+        <>
+        <Select<WidgetType>
+          label="Type"
+          value={widget.type}
+          onChange={onTypeChange}
+          options={WIDGET_TYPES.map((t) => ({ value: t, label: WIDGET_REGISTRY[t].label }))}
+        />
         <label className="flex flex-col gap-1.5">
           <span className={FIELD_LABEL}>Text</span>
           <textarea
@@ -307,9 +291,24 @@ export function WidgetForm({
           />
           <span className="text-xs text-muted"># heading, - list, **bold**, *italic*</span>
         </label>
+        </>
       ) : (
         query && (
           <>
+            <WidgetSentence widget={widget} data={data} fields={fields} onChange={onChange} />
+
+            {/* Everything the sentence can't say, in the raw query terms. */}
+            <details className="group/adv rounded-card border border-edge bg-panel">
+              <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium text-body hover:text-fg">
+                Advanced
+              </summary>
+              <div className="flex flex-col gap-4 border-t border-edge p-3">
+            <Select<WidgetType>
+              label="Type"
+              value={widget.type}
+              onChange={onTypeChange}
+              options={WIDGET_TYPES.map((t) => ({ value: t, label: WIDGET_REGISTRY[t].label }))}
+            />
             <Select<QuerySource>
               label="Data"
               value={source}
@@ -435,72 +434,25 @@ export function WidgetForm({
                 </label>
               </div>
             )}
+              </div>
+            </details>
           </>
         )
       )}
 
-      {widget.type !== 'text' && (
-        <div className="flex flex-col gap-2">
-          <Select<Palette>
-            label="Colours"
-            value={style.palette ?? 'default'}
-            onChange={(palette) => setStyle({ palette: palette === 'default' ? undefined : palette })}
-            options={PALETTES.map((p) => ({ value: p, label: PALETTE_LABELS[p] }))}
-          />
-          <div className="flex flex-wrap items-center gap-2 px-1" role="radiogroup" aria-label="Main colour">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={!style.color}
-              onClick={() => setStyle({ color: undefined })}
-              className={`h-7 rounded-card border-2 border-ink px-2 text-xs font-medium text-ink ${!style.color ? 'bg-sticky-yellow' : 'bg-white'}`}
-            >
-              Auto
-            </button>
-            {COLOR_TOKENS.map((token: ColorToken, i) => (
-              <button
-                key={token}
-                type="button"
-                role="radio"
-                aria-checked={style.color === token}
-                aria-label={`Colour ${i + 1}`}
-                onClick={() => setStyle({ color: token })}
-                className={`h-7 w-7 rounded-full border-2 border-ink transition ${style.color === token ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : ''}`}
-                style={{ background: tokenColor(style.palette ?? 'default', token) }}
-              />
-            ))}
-          </div>
-          {isChart && (
-            <div className="flex flex-wrap gap-4">
-              <Toggle label="Legend" checked={style.showLegend ?? ['pie', 'donut'].includes(widget.type)} onChange={(v) => setStyle({ showLegend: v })} />
-              <Toggle label="Values on chart" checked={style.showLabels ?? false} onChange={(v) => setStyle({ showLabels: v })} />
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="flex flex-col gap-2">
-        <span className={FIELD_LABEL}>Size and place</span>
-        <div className="flex flex-wrap gap-4">
-          {!heightOnly && (
-            <>
-              <Stepper label="Column" value={widget.layout.x + 1} min={1} max={config.columns - widget.layout.w + 1} onChange={(v) => onLayoutChange({ x: v - 1 })} />
-              <Stepper label="Width" value={widget.layout.w} min={1} max={config.columns} onChange={(w) => onLayoutChange({ w })} />
-            </>
-          )}
-          <Stepper label="Height" value={widget.layout.h} min={1} max={12} onChange={(h) => onLayoutChange({ h })} />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <button type="button" onClick={onDuplicate} className={`${CHIP} justify-center font-medium text-ink hover:bg-slate-50`}>
-          <AnimatedIcon icon={DuplicateIcon} size={18} />
-          Duplicate widget
-        </button>
-        <button type="button" onClick={onDelete} className={DANGER_CHIP}>
-          <AnimatedIcon icon={TrashIcon} size={18} />
-          Delete widget
-        </button>
+      <div className="flex flex-col gap-4 border-t border-hairline pt-5">
+        <h3 className="font-display text-sm font-bold text-fg">Look</h3>
+        <WidgetLook
+          widget={widget}
+          columns={config.columns}
+          heightOnly={heightOnly}
+          onStyle={setStyle}
+          onLayout={onLayoutChange}
+          autoSpot={autoSpot(config, widget.id)}
+          onAutoPlace={onAutoPlace}
+          onDuplicate={onDuplicate}
+          onDelete={onDelete}
+        />
       </div>
     </div>
   )

@@ -101,6 +101,28 @@ split out so `sqlite.ts` can import the `CREATE TABLE` without a cycle). UI in
   bar lifts 3px with its value label growing to 12px; donut/pie slices nudge 4px outward;
   heatmap cells, legend items and list rows grow; table rows highlight. Tap does the same on
   touch.
+- **Widget editor = a sentence** (2026-11-30, replacing the field/condition/value form):
+  "Show **the number** of **checked notes** created **in the last 7 days** + condition, split by
+  **group**, as **a bar chart**." Each bold word opens its choices in a tray under the sentence
+  (`components/dashboards/WidgetSentence.tsx`); the phrases and their mapping to and from a
+  query are in `lib/dashboards/sentence.ts` (subjects = a source plus defining conditions,
+  e.g. "times I checked a note" = activity + `isCheck`; time = a `createdAt gt now-…` filter;
+  clauses "in group …" / "with priority …"; source-specific measures). A query the sentence
+  can't fully say keeps the extra conditions and notes "N more conditions, see Advanced";
+  Advanced (collapsed) holds the old raw controls and the type list. Quick starts fill in a
+  whole widget (behind a "Quick start" button, opening in the same tray). The words are
+  styled as highlighted text, not boxed chips, so the panel stays calm. The title follows the sentence (`autoTitle`) until the user types their own;
+  a hint with "Fix it" appears when the chart type and split don't fit (a line chart without a
+  time split, a bar chart with nothing to compare). Colours and size sit under "Look"
+  (`components/dashboards/WidgetLook.tsx`): palettes as previewed chips, main colour dots,
+  width as fractions of the row (¼ ⅓ ½ ⅔ Full) and height as Short/Medium/Tall/Taller
+  (a note shows any other saved size), position as a tappable strip of the row's 12
+  columns with an "Auto" button in front (`autoSpot`/`autoPlace` in `editConfig.ts`: the first
+  free spot scanning from the top left at the widget's size, which can also move it up into a
+  gap; shown as on while the widget is already there), and Duplicate/Delete as one compact row. This replaced the x/w/h steppers;
+  layout decisions above that mention steppers now mean these controls. A node
+  graph was considered and rejected: every query is the same straight pipeline from one
+  source, and wiring is poor on phones.
 - **View-only controls** (never saved): each chart has "show as table" and "expand" (a
   large dialog with the chart and its numbers) buttons on its top edge, hidden in the
   editor. The view page has a date-range switch (As saved / 7 / 30 / 90 days / All time;

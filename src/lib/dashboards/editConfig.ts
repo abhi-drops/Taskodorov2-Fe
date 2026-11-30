@@ -1,6 +1,7 @@
 import type { DashboardConfig, DashboardWidget, WidgetQuery, WidgetType } from '../../types/dashboard'
 import { flowLayout, nextFreeRow, readingOrder } from './layout'
 import { newWidgetId } from './presets'
+import { autoTitle } from './sentence'
 
 /**
  * Pure edits on a draft config, used by the dashboard editor (each returns a new config,
@@ -45,29 +46,14 @@ export function defaultQuery(type: WidgetType): WidgetQuery | undefined {
   }
 }
 
-export function defaultTitle(type: WidgetType): string {
-  return {
-    stat: 'Notes',
-    bar: 'Notes per group',
-    line: 'Activity, last 30 days',
-    area: 'Activity, last 30 days',
-    pie: 'Priority split',
-    donut: 'Priority split',
-    progress: 'Checked per group',
-    table: 'Notes per group',
-    list: 'Biggest groups',
-    heatmap: 'Activity calendar',
-    text: '',
-  }[type]
-}
-
 export function addWidget(config: DashboardConfig, type: WidgetType): { config: DashboardConfig; id: string } {
   const size = DEFAULT_SIZE[type]
   const w = Math.min(size.w, config.columns)
   const widget: DashboardWidget = {
     id: newWidgetId(),
     type,
-    title: defaultTitle(type),
+    // The sentence's own title, so it keeps following the sentence as it's edited.
+    title: type === 'text' ? '' : autoTitle(defaultQuery(type)),
     layout: { x: 0, y: nextFreeRow(config.widgets), w, h: size.h },
     ...(type === 'text' ? { text: 'Write a note or a heading here.' } : { query: defaultQuery(type) }),
   }
@@ -146,5 +132,32 @@ export function resizeWidget(
       const h = Math.min(12, Math.max(1, change.h ?? widget.layout.h))
       return { ...widget, layout: { ...widget.layout, x, w, h } }
     }),
+  }
+}
+
+/**
+ * "Auto" placement: the first spot, scanning rows from the top and columns from the left,
+ * where the widget fits at its current size without overlapping any other widget. Returns
+ * the position (it may also move the widget up into a gap), or null if it isn't found.
+ */
+export function autoSpot(config: DashboardConfig, id: string): { x: number; y: number } | null {
+  const widget = config.widgets.find((w) => w.id === id)
+  if (!widget) return null
+  const { w, h } = widget.layout
+  const others = config.widgets.filter((o) => o.id !== id).map((o) => o.layout)
+  const overlaps = (x: number, y: number) =>
+    others.some((o) => x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h)
+  for (let y = 0; y <= 200; y++) {
+    for (let x = 0; x + w <= config.columns; x++) if (!overlaps(x, y)) return { x, y }
+  }
+  return null
+}
+
+export function autoPlace(config: DashboardConfig, id: string): DashboardConfig {
+  const spot = autoSpot(config, id)
+  if (!spot) return config
+  return {
+    ...config,
+    widgets: config.widgets.map((w) => (w.id === id ? { ...w, layout: { ...w.layout, ...spot } } : w)),
   }
 }

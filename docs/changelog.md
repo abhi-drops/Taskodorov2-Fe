@@ -45,6 +45,15 @@ from each entry. See `CLAUDE.md` for the rule on keeping this updated.
 - **Follow-up (same day): hover.** Cards lift with drifting stripes and slightly larger
   titles/numbers; hovered bars lift, slices nudge out, labels, legend items, heatmap cells
   and list rows grow; table rows highlight. Off under reduced motion.
+- **Follow-up (2026-11-30): sentence editor.** The widget panel now edits a plain-English
+  sentence with tappable words instead of Data / Field / Condition / Value dropdowns, with
+  quick starts, auto titles and a "Fix it" hint; the raw controls moved under Advanced. Then
+  decluttered: the sentence's words are highlighted text rather than boxed chips, quick
+  starts sit behind a "Quick start" button, and the panel has "What it shows" / "Look"
+  sections with more spacing. The Look section was redone too: previewed palettes, width
+  and height as plain choices, a tappable row strip for position (replacing the column /
+  width / height steppers) and compact Duplicate / Delete buttons. "Place in its row" also
+  has an Auto button: it moves the widget to the first free spot from the top left.
 - **Templates AI Guide:** not affected (`AiGuideDialog` only gained an optional `subject`
   prop for the dashboard wording; the template file format is unchanged).
 
