@@ -185,8 +185,11 @@ function timeRangeStart(query: WidgetQuery, ctx: QueryContext): number | null {
   return start
 }
 
-function aggregate(rows: unknown[], query: WidgetQuery, field: FieldDef | null, ctx: QueryContext): number {
+function aggregate(rows: unknown[], query: WidgetQuery, field: FieldDef | null, ctx: QueryContext, sourceSize: number): number {
   const agg = query.metric?.agg ?? 'count'
+  // Share of every row in the source (before filters), so "% abandoned" = the abandoned
+  // group's notes / all notes. Grouped, each bucket is its own share of that same total.
+  if (agg === 'percent') return sourceSize === 0 ? 0 : (rows.length / sourceSize) * 100
   if (agg === 'count' || !field) return rows.length
   const values: number[] = []
   for (const row of rows) {
@@ -206,11 +209,14 @@ function aggregate(rows: unknown[], query: WidgetQuery, field: FieldDef | null, 
 export function runQuery(query: WidgetQuery, data: DashboardData, ctx: QueryContext): QueryResult {
   const source = query.source
   const filters = (query.filters ?? []).map((f) => ({ filter: f, field: fieldOrThrow(source, f.field) }))
-  const metricField = query.metric?.field && query.metric.agg !== 'count' ? fieldOrThrow(source, query.metric.field) : null
-  const percent = !!metricField && (metricField.percent || (metricField.kind === 'boolean' && query.metric?.agg === 'avg'))
+  const isShare = query.metric?.agg === 'percent'
+  const metricField = query.metric?.field && query.metric.agg !== 'count' && !isShare ? fieldOrThrow(source, query.metric.field) : null
+  const percent = isShare || (!!metricField && (metricField.percent || (metricField.kind === 'boolean' && query.metric?.agg === 'avg')))
 
-  const matching = rowsFor(source, data).filter((row) => filters.every(({ filter, field }) => matches(filter, field, row, ctx)))
-  const total = aggregate(matching, query, metricField, ctx)
+  const sourceRows = rowsFor(source, data)
+  const sourceSize = sourceRows.length
+  const matching = sourceRows.filter((row) => filters.every(({ filter, field }) => matches(filter, field, row, ctx)))
+  const total = aggregate(matching, query, metricField, ctx, sourceSize)
   const resultFormat = percent ? 'percent' : 'number'
 
   if (!query.groupBy) {
@@ -252,7 +258,7 @@ export function runQuery(query: WidgetQuery, data: DashboardData, ctx: QueryCont
   let rows = [...buckets.values()].map(({ bucket, rows: bucketRows }) => ({
     key: bucket.key,
     label: bucket.label,
-    value: aggregate(bucketRows, query, metricField, ctx),
+    value: aggregate(bucketRows, query, metricField, ctx, sourceSize),
     order: bucket.order,
   }))
 

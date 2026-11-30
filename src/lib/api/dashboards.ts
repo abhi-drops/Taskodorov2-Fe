@@ -6,6 +6,9 @@ export interface AiDashboardRequest {
   prompt: string
   workspaceName?: string
   schema?: { groups: string[]; fields: { source: string; field: string; kind: string; label: string; options?: string[] }[] }
+  /** Counts only, no note text: per-group totals, category breakdowns, date ranges. */
+  stats?: object
+  /** A few example notes, only when the user opted in. */
   sample?: object[]
   currentConfig?: DashboardConfig
 }

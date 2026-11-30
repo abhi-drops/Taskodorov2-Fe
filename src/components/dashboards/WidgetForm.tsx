@@ -28,7 +28,7 @@ import { PALETTE_LABELS, tokenColor } from '../../lib/dashboards/palette'
 import { MAX_FILTERS } from '../../lib/dashboards/validate'
 
 const SOURCE_LABELS: Record<QuerySource, string> = { notes: 'Notes', groups: 'Groups', activity: 'Activity history' }
-const AGG_LABELS: Record<Aggregate, string> = { count: 'Count', sum: 'Total of', avg: 'Average of', min: 'Lowest', max: 'Highest' }
+const AGG_LABELS: Record<Aggregate, string> = { count: 'Count', sum: 'Total of', avg: 'Average of', min: 'Lowest', max: 'Highest', percent: '% of all' }
 const OP_LABELS: Record<FilterOp, string> = { eq: 'is', neq: 'is not', in: 'is one of', gt: 'more than / after', lt: 'less than / before', between: 'between' }
 
 /** Group-bys that make sense for each source (the engine rejects the rest). */
@@ -333,12 +333,13 @@ export function WidgetForm({
                 value={query.metric?.agg ?? 'count'}
                 onChange={(agg) => {
                   if (agg === 'count') return onQueryChange({ metric: undefined })
+                  if (agg === 'percent') return onQueryChange({ metric: { agg } })
                   const field = query.metric?.field && findField(source, query.metric.field) ? query.metric.field : metricFields(source)[0]?.path
                   onQueryChange({ metric: { agg, field } })
                 }}
                 options={AGGREGATES.map((a) => ({ value: a, label: AGG_LABELS[a] }))}
               />
-              {query.metric && query.metric.agg !== 'count' && (
+              {query.metric && query.metric.agg !== 'count' && query.metric.agg !== 'percent' && (
                 <Select
                   label="Field"
                   value={query.metric.field ?? 'none'}

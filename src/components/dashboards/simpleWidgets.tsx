@@ -19,9 +19,10 @@ const GROUP_BY_LABELS: Record<string, string> = {
 
 function metricLabel({ widget }: Pick<WidgetProps, 'widget'>): string {
   const metric = widget.query?.metric
+  if (metric?.agg === 'percent') return 'Share of all'
   if (!metric || metric.agg === 'count' || !metric.field) return 'Count'
   const field = findField(widget.query!.source, metric.field)
-  const agg = { sum: 'Total', avg: 'Average', min: 'Lowest', max: 'Highest', count: 'Count' }[metric.agg]
+  const agg = { sum: 'Total', avg: 'Average', min: 'Lowest', max: 'Highest', count: 'Count', percent: 'Share' }[metric.agg]
   return `${agg} ${field?.label.toLowerCase() ?? metric.field}`
 }
 

@@ -19,7 +19,8 @@ export const WIDGET_TYPES = [
 ] as const
 export const QUERY_SOURCES = ['notes', 'groups', 'activity'] as const
 export const FILTER_OPS = ['eq', 'neq', 'gt', 'lt', 'in', 'between'] as const
-export const AGGREGATES = ['count', 'sum', 'avg', 'min', 'max'] as const
+// `percent` needs no field: matching rows as a share (0-100) of every row in the source.
+export const AGGREGATES = ['count', 'sum', 'avg', 'min', 'max', 'percent'] as const
 export const GROUP_BY = ['group', 'priority', 'type', 'completed', 'action', 'day', 'week', 'month'] as const
 export const PALETTES = ['default', 'ocean', 'sunset', 'forest', 'mono'] as const
 export const COLOR_TOKENS = [

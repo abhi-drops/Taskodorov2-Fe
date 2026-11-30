@@ -4,14 +4,55 @@ import { newWidgetId } from './presets'
 import type { AiDashboardRequest } from '../api/dashboards'
 import type { DashboardConfig } from '../../types/dashboard'
 
-const SAMPLE_ROWS = 30
-const SAMPLE_TITLE_CHARS = 60
+const SAMPLE_ROWS = 8
+const SAMPLE_TITLE_CHARS = 40
+
+function count(values: (string | number | boolean | null)[]): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const v of values) if (v !== null) out[String(v)] = (out[String(v)] ?? 0) + 1
+  return out
+}
+
+function range(times: number[]): [string, string] | undefined {
+  if (times.length === 0) return undefined
+  const day = (t: number) => new Date(t).toISOString().slice(0, 10)
+  return [day(Math.min(...times)), day(Math.max(...times))]
+}
 
 /**
- * The body of an AI dashboard request: the prompt, the workspace name and the schema
- * (group names + the field catalog). Note content only goes along when the user has
- * opted in to sharing a sample — then up to 30 recent notes, catalog fields only, titles
- * cut to 60 characters, descriptions never.
+ * Counts only, no note text: notes per group, per type and per priority, how many are
+ * checked, and the date ranges. This tells the model what the data looks like (which
+ * groups are big, how far back it goes) far more cheaply than raw rows, and it is sent
+ * without the sample opt-in because no title or description is in it.
+ */
+export function buildAiStats(data: DashboardData): Record<string, unknown> {
+  const ctx = buildFieldContext(data)
+  const get = (path: string) => findField('notes', path)
+  const field = (path: string) => data.notes.map((n) => get(path)!.get(n as never, ctx))
+  const dates = (path: string) => field(path).filter((v): v is number => typeof v === 'number')
+  return {
+    today: new Date().toISOString().slice(0, 10),
+    notes: {
+      total: data.notes.length,
+      byGroup: count(field('group')),
+      byType: count(field('type')),
+      byPriority: count(field('priority')),
+      checked: field('completed').filter(Boolean).length,
+      createdRange: range(dates('createdAt')),
+      checkedRange: range(dates('completedAt')),
+    },
+    activity: {
+      total: data.events.length,
+      range: range(data.events.map((e) => e.createdAt)),
+    },
+  }
+}
+
+/**
+ * The body of an AI dashboard request: the prompt, the workspace name, the schema
+ * (group names + the field catalog) and the counts-only stats. Note content only goes
+ * along when the user has opted in to sharing a sample — then up to 8 recent notes,
+ * catalog fields only, titles cut to 40 characters, descriptions never.
  */
 export function buildAiRequest(input: {
   prompt: string
@@ -28,6 +69,7 @@ export function buildAiRequest(input: {
       groups: data.groups.map((g) => g.name).slice(0, 50),
       fields: FIELDS.map((f) => ({ source: f.source, field: f.path, kind: f.kind, label: f.label, ...(f.options ? { options: f.options } : {}) })),
     },
+    stats: buildAiStats(data),
   }
   if (input.currentConfig) request.currentConfig = input.currentConfig
   if (input.shareSample) {

@@ -35,6 +35,10 @@ split out so `sqlite.ts` can import the `CREATE TABLE` without a cycle). UI in
   filling from, so "last 30 days" draws 30 days even on a fresh install.
 - **Relative dates** in filter values: `now`, `now-7d`, `now-4w`, `now-3m`, `now-12h` (plus
   epoch ms or an ISO date). They are plain strings, so no backend change.
+- **`percent` aggregate** (no field): matching rows as a share of every row in the source
+  before filters, so "% abandoned" is a `group eq <name>` filter with `metric: { agg: 'percent' }`.
+  Grouped, each bucket is its own share of that same total (a donut sums to the filtered share).
+  Needs backend with `percent` in its aggregate list (deployed together).
 - **Average of a yes/no field is a percentage** (e.g. `avg completed` = completion rate), and
   fields marked `percent` in the catalog (`list.percentDone`, `counter.percentToTarget`) are
   shown as `%`. Progress bars use the value as a percentage when the result is one, otherwise
@@ -53,8 +57,12 @@ split out so `sqlite.ts` can import the `CREATE TABLE` without a cycle). UI in
   in navigation state); its first Save creates the dashboard. Regenerate re-sends the same
   prompt; "Change request" goes back to the prompt.
 - **AI request schema** sends every catalog field (`source, field, kind, label, options`) and
-  up to 50 group names. The sample, when opted in, is the 30 most recently updated notes,
-  catalog fields only, titles cut to 60 characters. The consent is
+  up to 50 group names, plus `stats` (`buildAiStats`: notes per group/type/priority, checked
+  count, created/checked date ranges, activity total; counts only, no note text, so it is
+  always sent). The sample, when opted in, is now the 8 most recently updated notes, catalog
+  fields only, titles cut to 40 characters (it was 30 and 60: raw rows were the bulk of the
+  prompt). The backend assigns ids and layout itself, so the response config is complete.
+  The consent is
   `taskodoro.dashboards.aiShareSample` in Preferences (off by default), changed from the
   checkbox in the AI dialog.
 - **AI Guide for outside assistants** is generated at download time from the field catalog,

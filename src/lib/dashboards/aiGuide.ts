@@ -57,7 +57,7 @@ Widget:
   - \`source\`: ${QUERY_SOURCES.map((s) => `\`${s}\``).join(', ')}.
   - \`filters\` (up to ${MAX_FILTERS}): \`{ "field", "op", "value" }\`, op one of ${FILTER_OPS.map((o) => `\`${o}\``).join(', ')}. \`in\` takes an array, \`between\` takes \`[from, to]\`.
   - \`groupBy\`: ${GROUP_BY.map((g) => `\`${g}\``).join(', ')}. \`priority\`, \`completed\` need \`notes\`; \`action\` needs \`activity\`; \`day\`/\`week\`/\`month\` bucket by creation time (weeks start on Sunday) and fill empty days.
-  - \`metric\`: \`{ "agg": ${AGGREGATES.map((a) => `"${a}"`).join(' | ')}, "field" }\`; \`field\` is required unless \`count\` (the default). The average of a yes/no field is a percentage.
+  - \`metric\`: \`{ "agg": ${AGGREGATES.map((a) => `"${a}"`).join(' | ')}, "field" }\`; \`field\` is required for sum, avg, min and max only. The average of a yes/no field is a percentage. \`percent\` (no field) is the share of all rows in the source that match the filters, e.g. "% abandoned" = a filter on the abandoned group with \`"agg": "percent"\`.
   - \`sort\`: \`{ "by": "value" | "label", "dir": "asc" | "desc" }\`; \`limit\`: 1-${MAX_LIMIT}.
 - \`style\` (optional): \`palette\` one of ${PALETTES.map((p) => `\`${p}\``).join(', ')}; \`color\` one of ${COLOR_TOKENS.map((c) => `\`${c}\``).join(', ')} (never a hex colour); \`showLegend\`, \`showLabels\` true/false.
 - \`text\`: the body of a \`text\` widget (simple Markdown, up to ${MAX_TEXT_BODY} characters).

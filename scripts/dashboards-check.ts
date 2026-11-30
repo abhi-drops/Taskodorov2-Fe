@@ -75,6 +75,12 @@ const rate = q({ source: 'notes', metric: { agg: 'avg', field: 'completed' } })
 assert.equal(rate.total, 40)
 assert.equal(rate.format, 'percent')
 assert.equal(q({ source: 'notes', metric: { agg: 'avg', field: 'counter.percentToTarget' } }).total, 75)
+// percent: matching rows as a share of every row in the source (2 of 5 notes are in "todo")
+const share = q({ source: 'notes', filters: [{ field: 'group', op: 'eq', value: 'todo' }], metric: { agg: 'percent' } })
+assert.equal(share.total, 40)
+assert.equal(share.format, 'percent')
+assert.equal(q({ source: 'notes', metric: { agg: 'percent' } }).total, 100)
+assert.equal(q({ source: 'groups', filters: [{ field: 'name', op: 'eq', value: 'nope' }], metric: { agg: 'percent' } }).total, 0)
 
 // Group by
 const byPriority = q({ source: 'notes', groupBy: 'priority' })
