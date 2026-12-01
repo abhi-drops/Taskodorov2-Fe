@@ -394,6 +394,7 @@ system" above).
 | `AnimatedIcon.tsx` + `icons.ts` | The app's icons: see "Icons" above. |
 | `Icon.tsx` | Thin `<img>` wrapper, used by `CheckCircle` and the search icon. |
 | `dialogStyles.ts` | Class strings for dialogs built on `Modal`: `DIALOG_OVERLAY` / `DIALOG_SHADOW` (the frosted dim and deep shadow `WorkspaceSwitcher` and `ConfirmDialog` use), `DIALOG_PRIMARY_BUTTON` (see below), `FIELD_LABEL` (same as `Select`'s label) and `FIELD_INPUT` (a text input in `Select`'s trigger shape, `sticky-yellow` while focused). Used by the New workspace, New template, template editor and feedback dialogs. **Violet buttons in dialogs:** every violet (primary) action button inside a dialog — Send feedback, Create workspace/template, Continue on web, Update Now — gets `DIALOG_PRIMARY_BUTTON` (`border-[3px] border-ink shadow-card`), the chips' ink border plus card shadow. The shadow alone (`1px 3px`, 20% black) is too faint to read on violet, so the border is what makes it match the chips and `FIELD_INPUT` beside it. Pass it as `className` to `Button` (or append it to an `<a>` styled as one). The white secondary button (Cancel, Remind me later) and the coral danger confirm in `ConfirmDialog` are unchanged. |
+| `AiPaw.tsx` | The AI mascot, one animated cut-out per state (looping or play-once WebP). See "AI surfaces (violet) and AI Paw" below; used on a violet stage only. |
 | `ExitToast.tsx` | Small fixed-position "Press back again to exit" pill, shown above `BottomNav` when the Android hardware back button/edge-swipe is pressed on Home with no more history — see `docs/feat-navigation.md`. Native-only in practice (driven by `useAndroidBackButton`), but the component itself has no platform branching of its own. |
 
 `AppShell.tsx`, `GroupColumn.tsx`, and `PowerToolsSidebar.tsx` (`src/components/`, not
@@ -422,8 +423,61 @@ same everywhere (kept out from under text) and the widgets have their own short 
 board drawn from the board's own shapes (ink bar per group, a sticky-coloured block per
 sample note). `TemplatesShell.tsx` also exports `TOOLBAR_BUTTON`, a labelled version of
 `SidebarToggle`'s square `border-2 border-ink shadow-card` toolbar control. New icons in
-`icons.ts`: `TemplatesIcon`, `ExportIcon`, `ImportIcon`, `DuplicateIcon`, `AiGuideIcon`, and the brand marks `ChatGptIcon`, `ClaudeIcon`, `GeminiIcon` (used only to name those assistants on the Generate with AI tile). See
-`feat-templates.md`.
+`icons.ts`: `TemplatesIcon`, `ExportIcon`, `ImportIcon`, `DuplicateIcon`, `AiGuideIcon` (the sparkles), and the brand marks `ChatGptIcon`, `ClaudeIcon`, `GeminiIcon` (used only to name those assistants inside `AiGuideDialog`). See
+`feat-templates.md`. `dashboards/PresetThumb.tsx` is its Dashboards twin: a block per widget at its
+grid position, coloured by widget kind.
+
+## AI surfaces (violet) and AI Paw
+
+**Violet means AI.** Every place the app does something with AI is `accent-purple`: the
+"Generate with AI" / "Modify with AI" toolbar buttons (`TOOLBAR_BUTTON_AI` in
+`TemplatesShell.tsx`: violet border, tint and text; the plain `TOOLBAR_BUTTON` keeps
+`border-ink`, so don't add a violet border to it, the two would fight), the AI tile in the
+New workspace and New dashboard grids, and the stage inside every AI dialog. The one
+exception is the AI Guide flow for outside assistants, which is not AI of ours and stays
+plain white.
+
+**AI Paw** is the ginger cat in sunglasses and a red headband with a big golden spark. It is
+decoration only (`aria-hidden`), always on a violet stage, never a control.
+
+| Piece | What it is |
+|---|---|
+| `ui/AiPaw.tsx` | The cat. `state`: `workout` (lifting a giant screwdriver; prompt form), `thinking` (paw on chin; the New workspace / dashboard tile), `brewing` (stirring a potion; the wait), `success` and `fail` (play once, hold the last frame), `head` (a still, for the phone tile). Size with a height class. |
+| `AiStage.tsx` | The big violet stage: `AI_STAGE_FILL` pattern, `border-[3px] border-ink`, `shadow-card`, a yellow uppercase label chip top-left, the cat bottom-centred. `catClassName` carries the cat's height *and* bottom margin; a negative margin (`-mb-6 h-44`) crops the cat at the stage's edge to zoom in without changing the stage's shape. Keep the cat clear of the label. |
+| `AiWorking.tsx` | The wait: a stage with the brewing cat and an elapsed chip, the current step in words, and a four-segment progress bar (done = a sticky colour and a check, current = a sliding violet bar, upcoming = empty) with a label under each segment, then Cancel. The steps advance on a timer, not real progress. Not boxed chips: they read as disabled form fields. |
+| `AiResultHeader.tsx` | A compact result header (a small violet tile with the clip, a "Done!" / "Oops" label, the Name field). For wide dialogs (dashboards), where the big stage was mostly empty violet; the narrower template dialog keeps `AiStage`. |
+| `AiGenerateTile.tsx` | The grid tile: a violet patterned preview with the thinking cat cropped to its upper body (head only on mobile) and a bold label. An action, never "selected". Takes `disabled` and a `className` (`col-span-2` to fill a row). |
+| `ui/aiStyles.ts` | `AI_STAGE_FILL` (a soft white glow over faint diagonal stripes, both low-alpha so they only tint the violet) and `aiExampleChipClass(i)` (a sticky-note chip, one colour per position: yellow, coral, green, blue). |
+| `ui/aiPawPreload.ts` | Fetches the `success` and `fail` bytes once (during the wait) so they start at once. |
+
+**Layout rules for AI dialogs.** The prompt form and the wait open with the big stage; the
+result view shows the stage (templates) or the compact header (dashboards). Example prompts
+are sticky chips and **disappear once the user types**, the box then grows (3 to 6 rows). A
+failed Regenerate after a result switches the stage to `fail` and shows the error under it.
+When AI is unavailable, dim the tile and put the reason in the dialog's footer, not inside a
+scrolling area where it is out of sight.
+
+**The animation files** (`src/assets/ai-paw/*.webp`) are animated WebPs with transparency,
+made from Google Flow videos kept in `design/ai-paw/*-source.mp4` (check Flow's terms before
+a commercial release; its visible watermark must not ship). To add or redo one:
+1. Prompt Flow image-to-video from a pose on `design/ai-paw/character-sheet.png`, static camera,
+   a **perfectly flat violet background**, no ground shadow, and **no violet or lilac on the
+   character or props** (the next step would turn those into holes). Props with outlines.
+2. Crop to the cat's bounding box, then key out the background: sample its colour from a corner
+   (it differs per clip), alpha from the colour distance, and also drop faint shadow ovals
+   (pixels that are the background colour darkened by a similar hue). Un-premultiply the edge
+   pixels against the background so no violet fringe shows on white.
+3. Looping states (`workout`, `thinking`, `brewing`): keep every other frame (12 fps) and
+   ping-pong (forward, then backward without repeating the ends), which is seamless where a
+   cross-fade ghosts moving parts. One-shots (`success`, `fail`): keep the frames, loop count 1.
+4. Encode with Pillow: `save_all`, `duration=83`, `quality=40`, `method=6`, `alpha_quality=60`
+   (about 0.7-1.1 MB each). Check it on both a violet and a white background.
+
+**Gotcha, a loop-once WebP replays only once per URL.** The browser shares one decoded copy per
+URL and leaves a finished loop-once image on its last frame, so a second `<img>` of the same
+URL (a regenerate, or reopening the dialog) jumps straight to the end. `AiPaw` therefore
+downloads the bytes once and gives each showing its own object URL (`useFreshUrl`), which
+restarts it, and renders nothing until that URL is ready. Looping WebPs don't need this.
 
 ## Platform detection
 

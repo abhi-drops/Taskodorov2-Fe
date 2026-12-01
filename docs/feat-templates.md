@@ -233,6 +233,12 @@ three shown first in the picker are fixed).
     `builtinId`, so a replaced built-in can still be reset. It goes through the editor's
     normal `edit()`, so it saves like any other change.
 
+## Generate with AI (in-app)
+
+The Templates toolbar's **Generate with AI** (violet), the New workspace tile and the template
+editor's **Modify with AI** call the backend (`POST /ai/template`); see `feat-ai-templates.md`.
+The AI Guide below is the opt-in alternative for outside assistants.
+
 ## AI Guide
 
 **Opt-in:** the guide flow is hidden unless Settings → AI → "AI Guides for other assistants"

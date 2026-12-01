@@ -67,7 +67,12 @@ split out so `sqlite.ts` can import the `CREATE TABLE` without a cycle). UI in
   checkbox in the AI dialog.
 - **AI Guide for outside assistants** is generated at download time from the field catalog,
   the config limits and the Overview preset (`lib/dashboards/aiGuide.ts`), so it can't drift.
-  `AiGuideDialog` gained a `subject` prop for its dashboard wording.
+  `AiGuideDialog` gained a `subject` prop for its dashboard wording. Since 2026-12-01 its
+  toolbar button is hidden unless Settings → AI → "AI Guides for other assistants" is on
+  (`feat-ai-templates.md`).
+- **AI dialog look** (`AiDashboardDialog`): the same violet `AiStage` / `AiWorking` / compact
+  `AiResultHeader` as the template dialog, with the AI Paw mascot; see `style-guide.md`, "AI
+  surfaces". The example chips hide and the prompt box grows once the user types.
 - **Pulled rows** carry an extra `serverSeq`; `upsertDashboardFromServer` ignores it.
 - **Look (UI pass, 2026-11-29).** Charts sit on paper cards with a 2px `line` edge and the
   card shadow; the title is a small white ink-bordered chip across the top edge (like a
@@ -425,8 +430,8 @@ positioning:
 
 Goal: a user can build everything without touching JSON, while power users can.
 
-- **Entry points**: "New dashboard" opens a dialog with three choices: *Blank*, *From a preset*,
-  *Generate with AI*. A dashboard's menu has Rename, Duplicate, Edit, Delete (`ConfirmDialog`).
+- **Entry points**: "New dashboard" opens a dialog of tiles: *Generate with AI* (first), each
+  *preset* and *Blank* (see "New dashboard dialog" at the end of this file). A dashboard's menu has Rename, Duplicate, Edit, Delete (`ConfirmDialog`).
 - **Edit mode** (`DashboardEditor`, `common_logics/useDashboardEditor.ts` holding the draft
   config and undo/redo stack):
   - Add widget (type picker), duplicate, delete, reorder.

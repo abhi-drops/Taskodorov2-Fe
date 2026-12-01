@@ -4,11 +4,11 @@ All notable changes to Taskodoro-Fe. Newest first. Entries are a log of *what ch
 and when* — for *how a feature works*, see the relevant `docs/feat-*.md` file linked
 from each entry. See `CLAUDE.md` for the rule on keeping this updated.
 
-## 2026-12-01 — Generate templates with AI in-app
+## 2026-12-01 — Generate templates with AI in-app, AI Paw, new Dashboards screens
 
 - **What.** "Generate with AI" for templates now calls the backend's `POST /ai/template`
   (signed-in): a prompt, a cancellable wait, a preview, then save as a template (Templates
-  list; or save and create the workspace from New workspace). The template editor gets
+  list), or save and create the workspace (New workspace). The template editor gets
   **Modify with AI** (sends the current content). The external-assistant **AI Guide** flow
   (Templates, Dashboards, New workspace) is now hidden unless the new Settings → AI switch
   "AI Guides for other assistants" is on (default off); it governs both guides.
@@ -16,19 +16,26 @@ from each entry. See `CLAUDE.md` for the rule on keeping this updated.
   `components/AiTemplateDialog.tsx`; responses are re-checked by round-tripping
   `parseTemplateFile`. `aiErrorMessage` takes a `subject`. Preference
   `taskodoro.ai.externalGuides`. Docs: `feat-ai-templates.md`, `feat-templates.md`.
+- **AI Paw.** An animated ginger-cat mascot (`components/ui/AiPaw.tsx`, clips in
+  `src/assets/ai-paw/`, sources in `design/ai-paw/`) marks every AI surface, which is now
+  violet: the prompt form (lifting a giant screwdriver), the wait (stirring a potion, with a
+  four-step progress bar, `AiWorking`), and the result (a play-once success clip, or a
+  play-once sock-in-the-cauldron clip on failure). The template dialog uses the big
+  `AiStage`; the wide dashboards dialog a compact `AiResultHeader`. Example prompts are
+  sticky-coloured chips, and they hide (and the box grows) once the user types. The full
+  recipe and the gotchas (a loop-once WebP won't replay on a second `<img>`, so each showing
+  gets its own object URL) are in `style-guide.md`, "AI surfaces", and `feat-ai-templates.md`.
+- **Dashboards screens.** The New dashboard dialog is a tile grid like New workspace: the AI
+  tile first (`AiGenerateTile.tsx`, shared with New workspace), then a mini picture of each
+  preset's real layout (`dashboards/PresetThumb.tsx`) and Blank; the grid scrolls, the buttons
+  stay pinned and the reason AI is unavailable shows in the footer. The empty-state gallery
+  uses the same tiles. On phones: full-width Import / New dashboard buttons, a shorter intro,
+  a 2-column grid (the AI tile spans a row) and a layout thumbnail on each dashboard row.
 - **AI Guide updated:** `aiGuide.md` "Using the file" now says the AI Guide buttons need the
   Settings switch; the file format is unchanged and the example is untouched.
-- **AI Paw.** An animated ginger-cat mascot (`components/ui/AiPaw.tsx`, poses in
-  `src/assets/ai-paw/`) marks the AI flow in the New workspace tile and the AI dialog's
-  states and in the dashboards AI dialog (result: the big stage in the template dialog and a compact header in the wide dashboards dialog, with a play-once success clip, errors: a play-once
-  sock-in-the-cauldron clip; prompt form: the cat lifting a giant screwdriver,
-  loading: brewing, result: done, all on a shared violet `AiStage`; sticky-coloured example chips); the "Generate with AI" buttons and tile are violet. See `feat-ai-templates.md`.
-- **New dashboard dialog redesigned** like New workspace: a tile grid with a mini picture of
-  each preset's real layout (`dashboards/PresetThumb.tsx`), a Blank tile and the shared violet
-  cat tile (`AiGenerateTile.tsx`, also used by New workspace); the grid scrolls and the buttons
-  stay pinned, and the reason AI is unavailable shows in the footer. The empty-state preset
-  gallery got the same tiles (plus the AI tile). On phones the Dashboards page gets full-width
-  Import / New dashboard buttons, a shorter intro, a 2-column tile grid (the AI tile leads the grid and spans a row) and a layout thumbnail on each dashboard row.
+- **Docs.** New `feat-ai-templates.md`; `style-guide.md` (new "AI surfaces" section, primitives,
+  icons note), `feat-templates.md`, `feat-workspaces.md`, `feat-power-tools.md` (Settings → AI),
+  `feat-dashboards.md` and `CLAUDE.md` updated.
 - **Ship order.** Deploy the backend's `/ai/template` before this frontend.
 
 ## 2026-11-29 — Dashboards app
