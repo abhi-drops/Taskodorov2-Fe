@@ -107,6 +107,22 @@ export async function saveAiShareSample(share: boolean): Promise<void> {
   await Preferences.set({ key: AI_SHARE_SAMPLE_KEY, value: String(share) })
 }
 
+const EXTERNAL_AI_GUIDES_KEY = 'taskodoro.ai.externalGuides'
+
+/**
+ * Whether the AI Guide flow (download a guide, have ChatGPT/Claude/Gemini write the file,
+ * import it) is shown in Templates, Dashboards and New workspace. Off unless turned on
+ * in Settings; the in-app "Generate with AI" is always the default.
+ */
+export async function loadExternalAiGuides(): Promise<boolean> {
+  const { value } = await Preferences.get({ key: EXTERNAL_AI_GUIDES_KEY })
+  return value === 'true'
+}
+
+export async function saveExternalAiGuides(enabled: boolean): Promise<void> {
+  await Preferences.set({ key: EXTERNAL_AI_GUIDES_KEY, value: String(enabled) })
+}
+
 const SYNC_STATE_KEY = 'taskodoro.sync.state'
 
 /**

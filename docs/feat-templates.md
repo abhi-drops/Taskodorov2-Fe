@@ -235,7 +235,10 @@ three shown first in the picker are fixed).
 
 ## AI Guide
 
-The Templates toolbar's **AI Guide** button opens `AiGuideDialog` ("Generate with AI"):
+**Opt-in:** the guide flow is hidden unless Settings → AI → "AI Guides for other assistants"
+is on (`useExternalAiGuides`, Preferences `taskodoro.ai.externalGuides`, default off); the
+default AI path is the in-app **Generate with AI** (`feat-ai-templates.md`). With it on, the
+Templates toolbar's **AI Guide** button opens `AiGuideDialog`:
 four numbered steps with a "Download AI Guide" button and an "Import template" button
 that adds the assistant's file under "Yours". The download gives (shares, on Android)
 `taskodoro-template-ai-guide.md`: a self-contained Markdown guide the user pastes into an
@@ -251,8 +254,8 @@ task is off hold"), what the importer does with
 mistakes, advice on making a good board, rules for editing an existing template, a
 complete example, and how to bring the file back into the app.
 
-- The same `AiGuideDialog` opens from the "New workspace" dialog's **Generate with AI**
-  tile, where its last step is "Import and create workspace" (`feat-workspaces.md`).
+- The same `AiGuideDialog` opens from the "New workspace" dialog's **AI Guide** link
+  (next to Import template, same switch), where its last step is "Import and create workspace" (`feat-workspaces.md`).
 - Source: `src/lib/templates/aiGuide.md`, bundled into the app with Vite's `?raw` import
   (so it works offline) and written out by `downloadAiGuide` (`useTemplates.ts`).
 - **It must be kept in step with the code.** It is the only description of the file

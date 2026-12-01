@@ -26,18 +26,20 @@ export const dashboardApi = {
  * `{ error }`, not the `{ message }` `ApiError` reads, so `err.message` would only be the
  * generic "Request failed (503)".
  */
-export function aiErrorMessage(err: unknown): string {
+export function aiErrorMessage(err: unknown, subject: 'dashboard' | 'template' = 'dashboard'): string {
   if (err instanceof ApiError) {
     switch (err.status) {
       case 401:
         return 'Your session has expired. Sign in again in Settings to use AI.'
       case 400:
       case 413:
-        return 'That request is too long. Shorten the description, or turn off sharing sample notes.'
+        return subject === 'template'
+          ? 'That request is too long. Shorten the description.'
+          : 'That request is too long. Shorten the description, or turn off sharing sample notes.'
       case 429:
         return 'Too many AI requests for now. Wait a minute and try again.'
       case 502:
-        return "The AI couldn't build a valid dashboard. Try rephrasing your request."
+        return `The AI couldn't build a valid ${subject}. Try rephrasing your request.`
       case 503:
         return 'AI is temporarily unavailable. Try again in a little while.'
     }

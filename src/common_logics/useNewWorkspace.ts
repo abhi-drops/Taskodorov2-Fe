@@ -3,7 +3,7 @@ import { createTemplate, listTemplates } from '../lib/db/templates'
 import { DEFAULT_BUILTIN_ID } from '../lib/templates/builtins'
 import { useWorkspace } from '../lib/workspace/useWorkspace'
 import { downloadAiGuide, NOT_A_TEMPLATE_MESSAGE, pickTemplateFile } from './useTemplates'
-import type { Template } from '../types/template'
+import type { Template, TemplateContent } from '../types/template'
 
 /** How many templates the picker shows before "More templates" is pressed. */
 const QUICK_PICK_COUNT = 3
@@ -25,6 +25,7 @@ export function useNewWorkspace(initialTemplateId: string | undefined, onCreated
   const [isCreating, setIsCreating] = useState(false)
   const [importError, setImportError] = useState<string | null>(null)
   const [isAiOpen, setIsAiOpen] = useState(false)
+  const [isGuideOpen, setIsGuideOpen] = useState(false)
   const [aiError, setAiError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -92,6 +93,23 @@ export function useNewWorkspace(initialTemplateId: string | undefined, onCreated
     onCreated()
   }
 
+  /**
+   * "Generate with AI" accepted: keep the result as a new template and create the
+   * workspace from it. The workspace takes the name typed in the dialog, or the AI's.
+   */
+  async function handleAiAccept(aiName: string, content: TemplateContent) {
+    if (isCreating) return
+    setIsCreating(true)
+    try {
+      const created = await createTemplate({ name: aiName, content })
+      await createWorkspace(name.trim() || created.name, created.id)
+      onCreated()
+    } catch (err) {
+      setIsCreating(false)
+      throw err
+    }
+  }
+
   async function handleCreate() {
     const trimmed = name.trim()
     if (!trimmed || isCreating) return
@@ -114,8 +132,15 @@ export function useNewWorkspace(initialTemplateId: string | undefined, onCreated
     handleImport,
     isAiOpen,
     openAi: () => setIsAiOpen(true),
-    closeAi: () => {
+    closeAi: () => setIsAiOpen(false),
+    handleAiAccept,
+    isGuideOpen,
+    openGuide: () => {
       setIsAiOpen(false)
+      setIsGuideOpen(true)
+    },
+    closeGuide: () => {
+      setIsGuideOpen(false)
       setAiError(null)
     },
     aiError,

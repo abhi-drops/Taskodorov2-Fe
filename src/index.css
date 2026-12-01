@@ -750,6 +750,11 @@ html[data-pt='note-close']::view-transition-new(root) {
   }
 }
 
+/* Breathing from the feet, not a whole-sticker wobble. */
+@keyframes ai-paw-bob {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(0.99, 1.025); }
+}
 @keyframes ai-slide {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(300%); }

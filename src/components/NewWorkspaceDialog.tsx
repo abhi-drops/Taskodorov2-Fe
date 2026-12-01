@@ -1,8 +1,10 @@
 import { Modal } from './ui/Modal'
 import { Button } from './ui/Button'
 import { AnimatedIcon } from './ui/AnimatedIcon'
-import { AiGuideIcon, ChatGptIcon, ChevronDownIcon, ClaudeIcon, GeminiIcon, ImportIcon } from './ui/icons'
+import { AiGenerateTile } from './AiGenerateTile'
+import { AiGuideIcon, ChevronDownIcon, ImportIcon } from './ui/icons'
 import { AiGuideDialog } from './AiGuideDialog'
+import { AiTemplateDialog } from './AiTemplateDialog'
 import { FormError } from './ui/FormError'
 import {
   DIALOG_OVERLAY,
@@ -13,6 +15,7 @@ import {
 } from './ui/dialogStyles'
 import { TemplateThumb } from './TemplateThumb'
 import { useNewWorkspace } from '../common_logics/useNewWorkspace'
+import { useExternalAiGuides } from '../common_logics/useExternalAiGuides'
 import { usePlatform } from '../lib/platform/usePlatform'
 
 interface NewWorkspaceDialogProps {
@@ -30,6 +33,7 @@ interface NewWorkspaceDialogProps {
  */
 export function NewWorkspaceDialog({ onClose, onCreated, initialTemplateId }: NewWorkspaceDialogProps) {
   const { isMobile } = usePlatform()
+  const [guidesEnabled] = useExternalAiGuides()
   const {
     status,
     visibleTemplates,
@@ -45,6 +49,10 @@ export function NewWorkspaceDialog({ onClose, onCreated, initialTemplateId }: Ne
     isAiOpen,
     openAi,
     closeAi,
+    handleAiAccept,
+    isGuideOpen,
+    openGuide,
+    closeGuide,
     aiError,
     isCreating,
     handleDownloadGuide,
@@ -58,8 +66,19 @@ export function NewWorkspaceDialog({ onClose, onCreated, initialTemplateId }: Ne
   // and selection as they were.
   if (isAiOpen) {
     return (
-      <AiGuideDialog
+      <AiTemplateDialog
         onClose={closeAi}
+        onAccept={handleAiAccept}
+        acceptLabel="Create workspace"
+        onUseGuide={guidesEnabled ? openGuide : undefined}
+      />
+    )
+  }
+
+  if (isGuideOpen) {
+    return (
+      <AiGuideDialog
+        onClose={closeGuide}
         onDownload={handleDownloadGuide}
         onImport={handleImportAndCreate}
         importLabel="Import and create workspace"
@@ -136,28 +155,8 @@ export function NewWorkspaceDialog({ onClose, onCreated, initialTemplateId }: Ne
                   </button>
                 )
               })}
-              {/* Not a template: opens the steps for having an AI assistant write one. */}
-              <button
-                type="button"
-                onClick={openAi}
-                className={`flex min-w-0 flex-col rounded-card border-[3px] border-dashed border-ink bg-white text-left transition-colors hover:bg-slate-50 ${
-                  isMobile ? 'gap-1.5 p-1.5' : 'gap-3 p-3'
-                }`}
-              >
-                <span
-                  className={`flex items-center justify-center border border-neutral-300 bg-slate-100 text-ink ${
-                    isMobile ? 'h-12 gap-2' : 'h-32 gap-5'
-                  }`}
-                >
-                  <AnimatedIcon icon={ChatGptIcon} size={isMobile ? 18 : 36} />
-                  <AnimatedIcon icon={ClaudeIcon} size={isMobile ? 18 : 36} />
-                  <AnimatedIcon icon={GeminiIcon} size={isMobile ? 18 : 36} />
-                </span>
-                <span className={`flex items-center gap-1.5 font-medium text-ink ${isMobile ? 'text-xs' : 'text-base'}`}>
-                  <AnimatedIcon icon={AiGuideIcon} size={isMobile ? 12 : 16} still />
-                  <span className="line-clamp-2">Generate with AI</span>
-                </span>
-              </button>
+              {/* Not a template: opens the prompt for having the AI build one. */}
+              <AiGenerateTile onClick={openAi} isMobile={isMobile} />
             </div>
           )}
           <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -181,6 +180,16 @@ export function NewWorkspaceDialog({ onClose, onCreated, initialTemplateId }: Ne
               <AnimatedIcon icon={ImportIcon} size={14} />
               Import template
             </button>
+            {guidesEnabled && (
+              <button
+                type="button"
+                onClick={openGuide}
+                className="flex items-center gap-1.5 font-display text-sm font-bold uppercase text-fg hover:opacity-70"
+              >
+                <AnimatedIcon icon={AiGuideIcon} size={14} />
+                AI Guide
+              </button>
+            )}
           </div>
           <FormError message={importError} />
         </div>

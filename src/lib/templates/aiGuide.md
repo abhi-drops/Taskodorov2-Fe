@@ -359,13 +359,14 @@ When the user pastes an exported template:
    (If it could only give you text, save that text as a file ending in `.json`.)
 2. In Taskodoro, open **Apps**, then **Templates**.
 3. **A new template:** press **Import** (or **AI Guide**, then **Import template**) and
-   choose the file. It appears under "Yours". If
+   choose the file. (**AI Guide** appears once "AI Guides for other assistants" is turned on
+   in Settings, under AI.) It appears under "Yours". If
    a template with that name already exists, the new one is named "Name (2)".
 4. **An updated version of a template you already have:** open that template and press
    **Replace from file**. Its groups and sample notes are replaced by the file's; its
    name stays the same.
-5. **Straight into a new workspace:** in the "New workspace" dialog, press **Generate
-   with AI**, then **Import and create workspace**. The file is saved as a new template
+5. **Straight into a new workspace:** in the "New workspace" dialog, press **AI Guide**
+   (shown once the Settings switch above is on), then **Import and create workspace**. The file is saved as a new template
    and a workspace is created from it at once (named with what you typed in the dialog,
    or after the template if you typed nothing). **Import template** in the same dialog
    only adds and selects the template, so you can still name the workspace before

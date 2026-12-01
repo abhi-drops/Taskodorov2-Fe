@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { SidebarPanelLayout, type SidebarItem } from './SidebarPanelLayout'
 
-export type PowerToolsTab = 'groups' | 'appearance' | 'account' | 'about'
+export type PowerToolsTab = 'groups' | 'appearance' | 'ai' | 'account' | 'about'
 
 const TABS: SidebarItem[] = [
   { id: 'groups', label: 'Groups', to: '/settings?tab=groups' },
   { id: 'appearance', label: 'Appearance', to: '/settings?tab=appearance' },
+  { id: 'ai', label: 'AI', to: '/settings?tab=ai' },
   { id: 'account', label: 'Account & Sync', to: '/settings?tab=account' },
   { id: 'about', label: 'About', to: '/settings?tab=about' },
 ]

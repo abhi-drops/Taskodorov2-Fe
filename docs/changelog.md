@@ -4,6 +4,33 @@ All notable changes to Taskodoro-Fe. Newest first. Entries are a log of *what ch
 and when* — for *how a feature works*, see the relevant `docs/feat-*.md` file linked
 from each entry. See `CLAUDE.md` for the rule on keeping this updated.
 
+## 2026-12-01 — Generate templates with AI in-app
+
+- **What.** "Generate with AI" for templates now calls the backend's `POST /ai/template`
+  (signed-in): a prompt, a cancellable wait, a preview, then save as a template (Templates
+  list; or save and create the workspace from New workspace). The template editor gets
+  **Modify with AI** (sends the current content). The external-assistant **AI Guide** flow
+  (Templates, Dashboards, New workspace) is now hidden unless the new Settings → AI switch
+  "AI Guides for other assistants" is on (default off); it governs both guides.
+- **How.** `lib/api/templates.ts`, `common_logics/useAiTemplate.ts`,
+  `components/AiTemplateDialog.tsx`; responses are re-checked by round-tripping
+  `parseTemplateFile`. `aiErrorMessage` takes a `subject`. Preference
+  `taskodoro.ai.externalGuides`. Docs: `feat-ai-templates.md`, `feat-templates.md`.
+- **AI Guide updated:** `aiGuide.md` "Using the file" now says the AI Guide buttons need the
+  Settings switch; the file format is unchanged and the example is untouched.
+- **AI Paw.** An animated ginger-cat mascot (`components/ui/AiPaw.tsx`, poses in
+  `src/assets/ai-paw/`) marks the AI flow in the New workspace tile and the AI dialog's
+  states and in the dashboards AI dialog (result: the big stage in the template dialog and a compact header in the wide dashboards dialog, with a play-once success clip, errors: a play-once
+  sock-in-the-cauldron clip; prompt form: the cat lifting a giant screwdriver,
+  loading: brewing, result: done, all on a shared violet `AiStage`; sticky-coloured example chips); the "Generate with AI" buttons and tile are violet. See `feat-ai-templates.md`.
+- **New dashboard dialog redesigned** like New workspace: a tile grid with a mini picture of
+  each preset's real layout (`dashboards/PresetThumb.tsx`), a Blank tile and the shared violet
+  cat tile (`AiGenerateTile.tsx`, also used by New workspace); the grid scrolls and the buttons
+  stay pinned, and the reason AI is unavailable shows in the footer. The empty-state preset
+  gallery got the same tiles (plus the AI tile). On phones the Dashboards page gets full-width
+  Import / New dashboard buttons, a shorter intro, a 2-column tile grid (the AI tile leads the grid and spans a row) and a layout thumbnail on each dashboard row.
+- **Ship order.** Deploy the backend's `/ai/template` before this frontend.
+
 ## 2026-11-29 — Dashboards app
 
 - **What.** A new app under Apps: per-workspace dashboards of widgets (number, bar, line,

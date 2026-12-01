@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { GoogleLogin } from '@react-oauth/google'
 import { Link, useSearchParams } from 'react-router'
 import { AppShell } from '../components/AppShell'
+import { useExternalAiGuides } from '../common_logics/useExternalAiGuides'
 import { PowerToolsDesktopLayout, type PowerToolsTab } from '../components/PowerToolsSidebar'
 import { CHIP, DANGER_CHIP } from '../components/SidebarPanelLayout'
 import { BackLink } from '../components/ui/BackLink'
@@ -69,6 +70,7 @@ function SectionHeading({ children }: { children: string }) {
 const TAB_SUBTITLES: Record<PowerToolsTab, string> = {
   groups: 'Groups and workspace data.',
   appearance: 'Light or dark theme.',
+  ai: 'AI features.',
   account: 'Account, sync & reset.',
   about: 'App info, updates & links.',
 }
@@ -78,12 +80,13 @@ const ADD_BUTTON_POSITION_LABELS: Record<AddButtonPosition, string> = { high: 'H
 /** Mobile-only quick nav between Settings' stacked sections — all four are always on
  * screen at once (unlike the board's tabs, which switch which group is shown), so
  * selecting one here just scrolls to it rather than changing what's rendered. */
-type SettingsSection = 'groups' | 'board' | 'appearance' | 'account' | 'about'
+type SettingsSection = 'groups' | 'board' | 'appearance' | 'ai' | 'account' | 'about'
 
 const SETTINGS_NAV_TABS: { id: SettingsSection; label: string }[] = [
   { id: 'groups', label: 'Groups' },
   { id: 'board', label: 'Board' },
   { id: 'appearance', label: 'Theme' },
+  { id: 'ai', label: 'AI' },
   { id: 'account', label: 'Account' },
   { id: 'about', label: 'About' },
 ]
@@ -232,6 +235,35 @@ function AppearanceSection({ showHeading }: { showHeading: boolean }) {
         <span className="font-medium text-ink">Theme</span>
         <Tabs options={THEME_OPTIONS} value={preference} onChange={(value) => setPreference(value as ThemePreference)} />
       </div>
+    </div>
+  )
+}
+
+/** Opt-in for the external-assistant AI Guide flow in Templates, Dashboards and New workspace. */
+function AiSection({ showHeading }: { showHeading: boolean }) {
+  const [enabled, setEnabled] = useExternalAiGuides()
+
+  return (
+    <div className="flex flex-col gap-3">
+      {showHeading && <SectionHeading>AI</SectionHeading>}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={enabled === true}
+        disabled={enabled === null}
+        onClick={() => setEnabled(!enabled)}
+        className={`${CHIP} justify-between text-left disabled:cursor-not-allowed disabled:opacity-50`}
+      >
+        <span className="flex flex-col">
+          <span className="font-medium text-ink">AI Guides for other assistants</span>
+          <span className="text-sm text-slate-600">
+            Show the AI Guide downloads for ChatGPT, Claude, Gemini and others in Templates, Dashboards and New workspace.
+          </span>
+        </span>
+        <span className="shrink-0 font-display text-sm font-bold uppercase text-ink">
+          {enabled === null ? '' : enabled ? 'On' : 'Off'}
+        </span>
+      </button>
     </div>
   )
 }
@@ -791,7 +823,9 @@ export default function PowerToolsPage() {
       ? 'account'
       : tabParam === 'about'
         ? 'about'
-        : tabParam === 'appearance'
+        : tabParam === 'ai'
+          ? 'ai'
+          : tabParam === 'appearance'
           ? 'appearance'
           : 'groups'
   // `SyncStatusBadge` deep-links here with `?focus=sync` to highlight the Sync chip.
@@ -860,6 +894,7 @@ export default function PowerToolsPage() {
   const groupsSectionRef = useRef<HTMLDivElement>(null)
   const boardSectionRef = useRef<HTMLDivElement>(null)
   const appearanceSectionRef = useRef<HTMLDivElement>(null)
+  const aiSectionRef = useRef<HTMLDivElement>(null)
   const accountSectionRef = useRef<HTMLDivElement>(null)
   const aboutSectionRef = useRef<HTMLDivElement>(null)
   const settingsSectionsRef = useRef<HTMLDivElement>(null)
@@ -878,6 +913,7 @@ export default function PowerToolsPage() {
       ['groups', groupsSectionRef],
       ['board', boardSectionRef],
       ['appearance', appearanceSectionRef],
+      ['ai', aiSectionRef],
       ['account', accountSectionRef],
       ['about', aboutSectionRef],
     ]
@@ -921,6 +957,7 @@ export default function PowerToolsPage() {
     groups: groupsSectionRef,
     board: boardSectionRef,
     appearance: appearanceSectionRef,
+    ai: aiSectionRef,
     account: accountSectionRef,
     about: aboutSectionRef,
   }
@@ -977,6 +1014,9 @@ export default function PowerToolsPage() {
             <div ref={appearanceSectionRef} className={SCROLL_OFFSET_CLASS}>
               <AppearanceSection showHeading />
             </div>
+            <div ref={aiSectionRef} className={SCROLL_OFFSET_CLASS}>
+              <AiSection showHeading />
+            </div>
             <div ref={accountSectionRef} className={SCROLL_OFFSET_CLASS}>
               {accountSection}
             </div>
@@ -994,6 +1034,7 @@ export default function PowerToolsPage() {
             </div>
             {activeTab === 'account' && accountSection}
             {activeTab === 'appearance' && <AppearanceSection showHeading={false} />}
+            {activeTab === 'ai' && <AiSection showHeading={false} />}
             {activeTab === 'about' && aboutSection}
             {activeTab === 'groups' && groupsSection}
           </div>

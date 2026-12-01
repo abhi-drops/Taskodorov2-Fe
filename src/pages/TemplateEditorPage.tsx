@@ -5,6 +5,7 @@ import {
   TemplatesShell,
   TemplatesToolbar,
   TOOLBAR_BUTTON,
+  TOOLBAR_BUTTON_AI,
 } from '../components/TemplatesShell'
 import { NewTemplateGroupInput, TemplateBoard, TemplateNoteList } from '../components/TemplateBoard'
 import {
@@ -14,6 +15,7 @@ import {
   TemplateWorkspaceSettings,
 } from '../components/TemplateSettingsPanels'
 import { NewWorkspaceDialog } from '../components/NewWorkspaceDialog'
+import { AiTemplateDialog } from '../components/AiTemplateDialog'
 import { CHIP } from '../components/SidebarPanelLayout'
 import { AnimatedIcon } from '../components/ui/AnimatedIcon'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
@@ -23,7 +25,7 @@ import { SidePanel } from '../components/ui/SidePanel'
 import { SidebarToggle } from '../components/ui/SidebarToggle'
 import { Tabs } from '../components/ui/Tabs'
 import { DIALOG_OVERLAY, DIALOG_SHADOW } from '../components/ui/dialogStyles'
-import { ExportIcon, ImportIcon, PlusIcon, SettingsIcon } from '../components/ui/icons'
+import { AiGuideIcon, ExportIcon, ImportIcon, PlusIcon, SettingsIcon } from '../components/ui/icons'
 import { useTemplateEditor } from '../common_logics/useTemplateEditor'
 import { exportTemplate, NOT_A_TEMPLATE_MESSAGE, pickTemplateFile } from '../common_logics/useTemplates'
 import {
@@ -110,6 +112,7 @@ export default function TemplateEditorPage() {
   const [activeGroupKey, setActiveGroupKey] = useState<string | null>(null)
   const [confirming, setConfirming] = useState<Confirming>(null)
   const [isUsing, setIsUsing] = useState(false)
+  const [isAiOpen, setIsAiOpen] = useState(false)
   const [fileError, setFileError] = useState<string | null>(null)
 
   if (status === 'loading') {
@@ -279,6 +282,10 @@ export default function TemplateEditorPage() {
           className="min-w-0 flex-1 basis-40 bg-transparent font-display text-lg font-bold text-fg outline-none"
         />
         <div className="ml-auto flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setIsAiOpen(true)} className={TOOLBAR_BUTTON_AI}>
+            <AnimatedIcon icon={AiGuideIcon} size={16} />
+            Modify with AI
+          </button>
           <button type="button" onClick={handleExport} className={`${TOOLBAR_BUTTON} bg-white hover:bg-slate-50`}>
             <AnimatedIcon icon={ExportIcon} size={16} />
             Export
@@ -386,6 +393,18 @@ export default function TemplateEditorPage() {
             </>
           )}
         </BoardWithSettings>
+      )}
+
+      {isAiOpen && (
+        <AiTemplateDialog
+          currentContent={content}
+          onClose={() => setIsAiOpen(false)}
+          onAccept={(_name, replacement) => {
+            setSelection(null)
+            edit(() => replacement)
+            setIsAiOpen(false)
+          }}
+        />
       )}
 
       {isUsing && (

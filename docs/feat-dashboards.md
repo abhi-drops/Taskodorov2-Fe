@@ -582,3 +582,17 @@ the frontend contract:
 - `docs/feat-theming.md`: the chart tokens.
 - A "from-be" copy of the wire contract is **this file's Sync wiring section**; no separate
   file is needed unless the backend contract grows.
+
+## New dashboard dialog
+
+`NewDashboardDialog` (`components/dashboards/DashboardDialogs.tsx`) mirrors New workspace: a
+Name field and a grid (3 columns on desktop, 2 on mobile) of starting points. Each preset
+tile shows `PresetThumb`, a picture drawn from the preset's real config (a block per widget at
+its grid position, coloured by widget kind); then a Blank tile and `AiGenerateTile` (listed first), the
+shared violet cat tile, which hands over to `AiDashboardDialog` and is dimmed, with the
+reason in the footer, when AI is unavailable. The grid scrolls and the buttons stay pinned.
+
+**The Dashboards list page** uses the same tiles for its empty state (`PresetGallery`, one tap
+creates from a preset, plus the AI tile) and shows a `PresetThumb` of the real config on each
+dashboard row. On phones the toolbar buttons are full-width and equal, the intro is shorter and
+the grid is two columns, with the AI tile first and spanning a full row (an odd tile count would leave a hole).

@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { AnimatedIcon } from '../ui/AnimatedIcon'
+import { AiWorking } from '../AiWorking'
+import { aiExampleChipClass } from '../ui/aiStyles'
+import { AiResultHeader } from '../AiResultHeader'
+import { AiStage } from '../AiStage'
 import { FormError } from '../ui/FormError'
 import { AiGuideIcon, EditIcon, SyncIcon } from '../ui/icons'
 import { DIALOG_OVERLAY, DIALOG_PRIMARY_BUTTON, DIALOG_SHADOW, FIELD_INPUT, FIELD_LABEL } from '../ui/dialogStyles'
@@ -11,9 +15,12 @@ import { usePlatform } from '../../lib/platform/usePlatform'
 import type { DashboardData, FieldContext } from '../../lib/dashboards/fields'
 import type { DashboardConfig } from '../../types/dashboard'
 
-const LOADING_LINES = ['Reading your request…', 'Picking charts…', 'Laying out widgets…', 'Checking the result…', 'Still working, almost there…']
-/** Seconds per loading line, spread over the backend's ~95 s deadline. */
-const LOADING_LINE_SECONDS = 15
+const WORKING_STEPS = [
+  { chip: 'Reading', message: 'Reading your request…' },
+  { chip: 'Charts', message: 'Picking charts…' },
+  { chip: 'Layout', message: 'Laying out widgets…' },
+  { chip: 'Checking', message: 'Checking the result…' },
+]
 
 interface AiDashboardDialogProps {
   data: DashboardData | null
@@ -66,6 +73,7 @@ export function AiDashboardDialog({ data, fields, workspaceName, currentConfig, 
               ai.generate()
             }}
           >
+            <AiStage state={ai.error ? 'fail' : 'workout'} label={ai.error ? 'Oops' : 'Ready when you are'} />
             <label className="flex flex-col gap-1.5">
               <span className={FIELD_LABEL}>{modifying ? 'What should change?' : 'What do you want to see?'}</span>
               <textarea
@@ -73,19 +81,19 @@ export function AiDashboardDialog({ data, fields, workspaceName, currentConfig, 
                 value={ai.prompt}
                 onChange={(e) => ai.setPrompt(e.target.value)}
                 maxLength={500}
-                rows={3}
+                rows={ai.prompt === '' ? 3 : 6}
                 placeholder={modifying ? 'For example: add a chart of checks per week' : 'For example: how many notes I check each week'}
                 className={`${FIELD_INPUT} resize-none`}
               />
             </label>
-            {!modifying && (
+            {!modifying && ai.prompt === '' && (
               <div className="flex flex-wrap gap-2">
-                {AI_EXAMPLE_PROMPTS.map((example) => (
+                {AI_EXAMPLE_PROMPTS.map((example, index) => (
                   <button
                     key={example}
                     type="button"
                     onClick={() => ai.setPrompt(example)}
-                    className="rounded-card border-2 border-accent-purple/60 bg-accent-purple/10 px-2 py-1 text-xs font-medium text-fg shadow-card hover:bg-accent-purple/25"
+                    className={aiExampleChipClass(index)}
                   >
                     {example}
                   </button>
@@ -125,35 +133,18 @@ export function AiDashboardDialog({ data, fields, workspaceName, currentConfig, 
           </form>
         )}
 
-        {ai.phase === 'loading' && (
-          <div className="flex flex-col items-center gap-5 border border-accent-purple/40 bg-accent-purple/10 px-4 py-8 text-center" role="status" aria-live="polite">
-            <span className="relative flex h-14 w-14 items-center justify-center border-[3px] border-ink bg-accent-purple text-white shadow-card">
-              <span className="absolute inset-0 animate-ping bg-accent-purple/40 motion-reduce:hidden" aria-hidden />
-              <span className="relative animate-pulse motion-reduce:animate-none">
-                <AnimatedIcon icon={AiGuideIcon} size={28} still />
-              </span>
-            </span>
-            <div className="flex flex-col gap-1">
-              <p className="text-base font-semibold text-fg">{LOADING_LINES[Math.min(LOADING_LINES.length - 1, Math.floor(ai.elapsed / LOADING_LINE_SECONDS))]}</p>
-              <p className="text-sm text-muted">This can take a minute or more ({ai.elapsed}s).</p>
-            </div>
-            <div className="h-1.5 w-full max-w-60 overflow-hidden bg-accent-purple/20" aria-hidden>
-              <div className="h-full w-1/3 animate-[ai-slide_1.4s_ease-in-out_infinite] bg-accent-purple motion-reduce:animate-none" />
-            </div>
-            <Button type="button" variant="secondary" onClick={ai.cancel}>
-              Cancel
-            </Button>
-          </div>
-        )}
+        {ai.phase === 'loading' && <AiWorking steps={WORKING_STEPS} elapsed={ai.elapsed} onCancel={ai.cancel} />}
 
         {ai.phase === 'preview' && ai.preview && (
           <>
-            {!modifying && (
-              <label className="flex flex-col gap-1.5">
-                <span className={FIELD_LABEL}>Name</span>
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder={finalName} maxLength={200} className={FIELD_INPUT} />
-              </label>
-            )}
+            <AiResultHeader state={ai.error ? 'fail' : 'success'} title={ai.error ? "That didn't work" : undefined}>
+              {!modifying && (
+                <label className="flex flex-col gap-1">
+                  <span className={FIELD_LABEL}>Name</span>
+                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder={finalName} maxLength={200} className={FIELD_INPUT} />
+                </label>
+              )}
+            </AiResultHeader>
             {ai.dropped.length > 0 && (
               <p className="text-sm text-muted">
                 Left out {ai.dropped.length} widget{ai.dropped.length === 1 ? '' : 's'} that used data this app doesn't have:{' '}

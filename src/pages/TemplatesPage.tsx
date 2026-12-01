@@ -1,15 +1,18 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { TemplatesShell, TemplatesToolbar, TOOLBAR_BUTTON } from '../components/TemplatesShell'
+import { TemplatesShell, TemplatesToolbar, TOOLBAR_BUTTON, TOOLBAR_BUTTON_AI } from '../components/TemplatesShell'
 import { CHIP } from '../components/SidebarPanelLayout'
 import { TemplateThumb } from '../components/TemplateThumb'
 import { NewTemplateDialog } from '../components/NewTemplateDialog'
 import { AiGuideDialog } from '../components/AiGuideDialog'
+import { AiTemplateDialog } from '../components/AiTemplateDialog'
 import { AnimatedIcon } from '../components/ui/AnimatedIcon'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { FormError } from '../components/ui/FormError'
 import { AiGuideIcon, CloseIcon, DuplicateIcon, ExportIcon, ImportIcon, PlusIcon, TemplatesIcon } from '../components/ui/icons'
 import { useTemplates } from '../common_logics/useTemplates'
+import { useExternalAiGuides } from '../common_logics/useExternalAiGuides'
+import { createTemplate } from '../lib/db/templates'
 import { countNotes } from '../lib/templates/editContent'
 import type { Template } from '../types/template'
 
@@ -64,6 +67,8 @@ export default function TemplatesPage() {
   const navigate = useNavigate()
   const [isCreating, setIsCreating] = useState(false)
   const [isAiOpen, setIsAiOpen] = useState(false)
+  const [isGuideOpen, setIsGuideOpen] = useState(false)
+  const [guidesEnabled] = useExternalAiGuides()
   const {
     builtinTemplates,
     userTemplates,
@@ -99,11 +104,17 @@ export default function TemplatesPage() {
           <h1 className="font-display text-lg font-bold">Templates</h1>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          {/* The steps for having an AI assistant write a template: guide download + import. */}
-          <button type="button" onClick={() => setIsAiOpen(true)} className={`${TOOLBAR_BUTTON} bg-white hover:bg-slate-50`}>
+          <button type="button" onClick={() => setIsAiOpen(true)} className={TOOLBAR_BUTTON_AI}>
             <AnimatedIcon icon={AiGuideIcon} size={16} />
-            AI Guide
+            Generate with AI
           </button>
+          {/* Opt-in (Settings): the steps for having an outside assistant write a template. */}
+          {guidesEnabled && (
+            <button type="button" onClick={() => setIsGuideOpen(true)} className={`${TOOLBAR_BUTTON} bg-white hover:bg-slate-50`}>
+              <AnimatedIcon icon={AiGuideIcon} size={16} />
+              AI Guide
+            </button>
+          )}
           <button type="button" onClick={handleImport} className={`${TOOLBAR_BUTTON} bg-white hover:bg-slate-50`}>
             <AnimatedIcon icon={ImportIcon} size={16} />
             Import
@@ -117,8 +128,8 @@ export default function TemplatesPage() {
 
       <p className="text-body">Boards you can start a new workspace from: groups, their settings and a few sample notes.</p>
 
-      {/* While the AI dialog is open it shows the error itself. */}
-      <FormError message={isAiOpen ? null : error} />
+      {/* While the guide dialog is open it shows the error itself. */}
+      <FormError message={isGuideOpen ? null : error} />
 
       {status === 'loading' ? (
         <p className="text-center text-muted">Loading…</p>
@@ -133,8 +144,7 @@ export default function TemplatesPage() {
             <SectionHeading>Yours</SectionHeading>
             {userTemplates.length === 0 ? (
               <p className="text-sm text-muted">
-                None yet. Save one of your workspaces as a template, import a template file, or download the AI
-                Guide and have an AI assistant write one for you.
+                None yet. Save one of your workspaces as a template, import a template file, or generate one with AI.
               </p>
             ) : (
               userTemplates.map(row)
@@ -144,12 +154,30 @@ export default function TemplatesPage() {
       )}
 
       {isAiOpen && (
-        <AiGuideDialog
+        <AiTemplateDialog
           onClose={() => setIsAiOpen(false)}
+          onAccept={async (name, content) => {
+            const created = await createTemplate({ name, content })
+            navigate(`/apps/templates/${created.id}`)
+          }}
+          onUseGuide={
+            guidesEnabled
+              ? () => {
+                  setIsAiOpen(false)
+                  setIsGuideOpen(true)
+                }
+              : undefined
+          }
+        />
+      )}
+
+      {isGuideOpen && (
+        <AiGuideDialog
+          onClose={() => setIsGuideOpen(false)}
           onDownload={handleDownloadGuide}
           onImport={async () => {
             // Stay open on a wrong file, so its error is seen; close once it's in the list.
-            if (await handleImport()) setIsAiOpen(false)
+            if (await handleImport()) setIsGuideOpen(false)
           }}
           importLabel="Import template"
           importDescription={'Import that file. It is saved as a new template under "Yours", ready to edit or to start a workspace from.'}

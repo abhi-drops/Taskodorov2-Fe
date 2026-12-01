@@ -9,6 +9,10 @@ import { APPS_PANEL_KEY } from './appsList'
 import { usePlatform } from '../lib/platform/usePlatform'
 import searchIcon from '../assets/search.png'
 
+/** The toolbar button for an AI action: violet marks AI features everywhere. */
+export const TOOLBAR_BUTTON_AI =
+  'flex h-7 shrink-0 items-center gap-1.5 rounded-card border-2 border-accent-purple bg-accent-purple/10 px-2 text-sm font-medium text-accent-purple shadow-card transition-colors hover:bg-accent-purple/20 disabled:opacity-50'
+
 /**
  * Shared chrome for the Templates pages (`TemplatesPage` list, `TemplateEditorPage`),
  * the same shape as `DiaryShell`.

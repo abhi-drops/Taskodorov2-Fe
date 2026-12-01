@@ -17,14 +17,15 @@ function subscribeOnline(callback: () => void) {
 
 /**
  * Why "Generate with AI" can't be used right now, or `null` when it can. It needs an
- * account (the backend route is auth-only) and a connection, like the other account
- * features; guests can still use the AI Guide with any outside assistant.
+ * account (the backend routes are auth-only) and a connection, like the other account
+ * features. Shared by the dashboard and template AI flows; guests can turn on the AI
+ * Guide in Settings to use an outside assistant instead.
  */
 export function useAiUnavailableReason(): string | null {
   const { status, token } = useAuth()
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine)
   if (status !== 'authenticated' || !token)
-    return 'Sign in (Settings → Account) to generate dashboards with AI. Without an account, the AI Guide works with any assistant.'
+    return 'Sign in (Settings → Account) to generate with AI.'
   if (!online) return "You're offline. AI needs an internet connection."
   return null
 }
