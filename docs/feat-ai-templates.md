@@ -53,10 +53,12 @@ A ginger cat in sunglasses and a red headband with a big golden spark, on every 
   `src/assets/ai-paw/` (about 0.7-1.1 MB each). Bitmaps, not SVG, so they don't recolour for
   themes, which is fine on the violet stage. The recipe for adding or redoing one is in
   `style-guide.md`.
-- **Looping states** (`workout`, `thinking`, `brewing`) are ping-pong loops: the clip forward,
-  then backward, so there is no seam. `thinking` also fills the New workspace and New
-  dashboard AI tiles (cropped to the upper body); on phones the tile shows the `head` still,
-  which bobs with CSS (`ai-paw-bob`).
+- **Looping states.** `workout` and `brewing` are plain **forward** loops: each is cut between
+  two frames of the clip that nearly match (found by comparing frames), so it repeats without a
+  visible jump and nothing runs backwards (reversed bubbles and sweat drops looked wrong).
+  `thinking` (paw on chin; also the New workspace and New dashboard AI tiles, cropped to the
+  upper body) is still a ping-pong (forward, then backward), which suits its small motion. On
+  phones the tile shows the `head` still, which bobs with CSS (`ai-paw-bob`).
 - **Play-once states** (`success`, `fail`) have loop count 1: they play once and stay on their
   last frame. `success`: a golden card rises out of the cauldron, the shades come off,
   thumbs-up. `fail`: a sock goes in and is spat back onto his forehead.

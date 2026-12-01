@@ -25,6 +25,8 @@ from each entry. See `CLAUDE.md` for the rule on keeping this updated.
   sticky-coloured chips, and they hide (and the box grows) once the user types. The full
   recipe and the gotchas (a loop-once WebP won't replay on a second `<img>`, so each showing
   gets its own object URL) are in `style-guide.md`, "AI surfaces", and `feat-ai-templates.md`.
+- **Loops.** `workout` and `brewing` play forward, cut at two matching frames, instead of
+  ping-pong (reversed bubbles and sweat drops looked wrong); `thinking` still ping-pongs.
 - **Dashboards screens.** The New dashboard dialog is a tile grid like New workspace: the AI
   tile first (`AiGenerateTile.tsx`, shared with New workspace), then a mini picture of each
   preset's real layout (`dashboards/PresetThumb.tsx`) and Blank; the grid scrolls, the buttons

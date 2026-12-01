@@ -12,13 +12,14 @@ export type AiPawState = 'workout' | 'thinking' | 'brewing' | 'success' | 'fail'
 /** One pose per state, and the motion that goes with it (keyframes live in `index.css`). */
 const POSES: Record<AiPawState, { src: string; motion: string; once?: boolean }> = {
   // Lifting a giant screwdriver like a barbell (`design/ai-paw/workout-source.mp4`): the
-  // prompt form's "ready" loop, an animated WebP like `thinking`.
+  // prompt form's "ready" loop: an animated WebP played forward in a loop (cut at two
+  // matching frames; nothing runs backwards).
   workout: { src: workout, motion: '' },
   // An animated WebP (ping-pong loop with transparency, from `design/ai-paw/thinking-source.mp4`):
   // the animation is in the file, so no CSS motion.
   thinking: { src: thinking, motion: '' },
-  // The hardworking magician stirring a potion: same kind of file as `thinking`, from
-  // `design/ai-paw/brewing-source.mp4`. The loading state's loop.
+  // The hardworking magician stirring a potion, from `design/ai-paw/brewing-source.mp4`: a
+  // forward loop like `workout`. The loading state's animation.
   brewing: { src: brewing, motion: '' },
   // One-shot animated WebPs (loop count 1, so they play once and stay on their last frame):
   // the brew works (`design/ai-paw/success-source.mp4`: a golden card rises out of the

@@ -541,9 +541,12 @@ a commercial release; its visible watermark must not ship). To add or redo one:
    (it differs per clip), alpha from the colour distance, and also drop faint shadow ovals
    (pixels that are the background colour darkened by a similar hue). Un-premultiply the edge
    pixels against the background so no violet fringe shows on white.
-3. Looping states (`workout`, `thinking`, `brewing`): keep every other frame (12 fps) and
-   ping-pong (forward, then backward without repeating the ends), which is seamless where a
-   cross-fade ghosts moving parts. One-shots (`success`, `fail`): keep the frames, loop count 1.
+3. Looping states: keep every other frame (12 fps) and find the pair of frames i < j (j past
+   half the clip, at least 40 frames apart) with the smallest pixel difference; loop frames
+   i .. j-1 **forward**. Don't ping-pong (forward, then backward) anything with falling or
+   flying parts (bubbles, sweat drops, sparks): reversed, they look wrong. Ping-pong is only
+   acceptable for small symmetric motion (`thinking`). A cross-fade at the seam ghosts moving
+   parts. One-shots (`success`, `fail`): keep the frames, loop count 1.
 4. Encode with Pillow: `save_all`, `duration=83`, `quality=40`, `method=6`, `alpha_quality=60`
    (about 0.7-1.1 MB each). Check it on both a violet and a white background.
 
