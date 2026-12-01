@@ -22,16 +22,16 @@ utility classes (same mechanism that turns `--radius-card` into `rounded-card`).
 ## Grid background
 
 A `.bg-grid` utility class in `src/index.css`, drawn with two tiled `linear-gradient`
-lines (40px cells, `--color-ink` at 12% over `--color-surface`) rather than a raster
+lines (80px cells, 2px `--color-grid-line` over `--color-surface`) rather than a raster
 image — a fixed `background-size` tile keeps the cell size constant no matter how tall
 the container grows, instead of a `cover`-fill image rescaling (and distorting) with its
 container's aspect ratio. `background-position-x: 24px` lines up a vertical line with
 the shared `p-6` (24px) left edge page headings/content start at, on both web and
 mobile. Below the 640px mobile breakpoint, where the board is a single full-width note
 column, a media query swaps the fixed-px tile for `background-size:
-calc((100% - 48px) / 8) 40px` — dividing the exact content width into 8 even cells so a
+calc((100% - 48px) / 4) 80px` — dividing the exact content width into 4 even cells so a
 line lands on the note's *right* edge too, at any phone width, not just one measured by
-hand. Desktop keeps the fixed 40px tile (its `w-[22rem]` column + backdrop
+hand. Desktop keeps the fixed 80px tile (its `w-[22rem]` column + backdrop
 padding/negative-margin combination doesn't reduce to one clean content width the same
 way, so there's no equivalent exact-fit formula there). Used on board-type screens only
 (`AppShell`), never globally on `body` — auth screens stay flat `bg-surface`.
@@ -97,7 +97,8 @@ both in `src/index.css`'s `@theme` block:
   blur), replacing `shadow-lg` on note cards, the group chip, the add-note button, the
   TopNav/group backdrop cards, and (since the Power Tools redesign, see below)
   `PowerToolsPage`/`GroupSettingsPage`'s row chips and danger buttons. **`shadow-lg` is
-  still used** on `Modal.tsx`, `AuthCard.tsx`, and `SearchPage`'s white panels — not an
+  still used** on `Modal.tsx`'s default panel, `AuthCard.tsx`, `ExitToast.tsx` and the note
+  editor's card — not an
   oversight, an unfinished migration. Treat any remaining `shadow-lg` usage as a
   candidate for the same migration rather than an intentional permanent split.
 
@@ -109,10 +110,10 @@ Two border colors, two purposes — don't mix them up:
 - `border-ink` (`border-[3px] border-ink` on chips/buttons, `border-2 border-ink` on the
   counter control) — thick, dark, used on interactive/decorative chrome sitting *on top of*
   a colored card.
-- `border-neutral-300` (thin, 1px) — used only on the light backdrop cards behind a group's
-  notes and behind the TopNav pill. Tailwind's `neutral-*` scale was picked over `slate-*`
-  deliberately: the reference's `#c1c2c2` border is true neutral gray with no blue tint,
-  which `neutral-300` matches and `slate-300` doesn't.
+- `border-edge` (thin, 1px; originally `border-neutral-300`, and still the same `#d4d4d4` in
+  light) — used only on the backdrop cards behind a group's notes, behind the TopNav pill
+  and around the side panels. The neutral gray was picked over Tailwind's `slate-*`
+  deliberately: the reference's `#c1c2c2` border has no blue tint.
 
 Note-card text is `text-black` (pure black, matches the reference exactly) — the one
 deliberate exception to `ink` being the app's single dark color, kept because it
@@ -131,8 +132,8 @@ are in `docs/feat-theming.md`. Style-guide consequences:
   (chips, note cards, sticky-coloured buttons) and what's inside them.
 - **In dark the sticky colours are the vivid Penpot values** (`#ffd906 #ff3351 #3e97ff
   #9eff56`); the values above are the light theme. Note text stays `text-black`.
-- The `.bg-grid` line colour is the `--color-grid-line` token, no longer `ink` at 12%.
-  (The cell size is 80px, 4 columns on phones; the older "40px" figures in this doc are stale.)
+- The `.bg-grid` line colour is the `--color-grid-line` token, no longer `ink` at 12%
+  (cells are 80px, 4 columns on phones).
 - `shadow-[6px_10px_0px_0px_rgba(0,0,0,0.25)]` is now the `shadow-pop` token.
 
 ### Group column: backdrop card + overlapping chip
@@ -141,7 +142,7 @@ are in `docs/feat-theming.md`. Style-guide consequences:
 column as two visually-overlapping layers, matching the Penpot reference exactly:
 
 1. The header row (chip + square add-note button) is `relative z-10`.
-2. Directly below it, a backdrop card (`border border-neutral-300 bg-surface p-4 shadow-card`)
+2. Directly below it, a backdrop card (`border border-edge bg-panel p-4 pt-8 shadow-card`)
    wraps the note list (and the `No notes yet.` empty state — the backdrop always renders,
    even for empty groups). It's pulled *up* under the header with a negative margin
    (`-mt-7 -ml-4` currently) so the header visually pokes out above/left of the backdrop's
@@ -200,14 +201,14 @@ so a separate back link would be redundant.
 Desktop-only, both panels sit on their own backdrop card —
 `components/SidebarPanelLayout.tsx` (generic since 2.7: `items`/`activeId`, disabled
 items render as dimmed non-links; also exports the shared `CHIP` class) wraps the
-sidebar and the right-panel content each in `border-neutral-300 bg-surface shadow-card`, the same
+sidebar and the right-panel content each in `border-edge bg-panel shadow-card`, the same
 "light panel behind the content" treatment `GroupColumn`'s note-list backdrop and
 `TopNav`'s pill backdrop use on the board — rather than floating the row chips/sidebar
 tabs directly on `.bg-grid` the way earlier revisions of this page did. `PowerToolsPage`
 and `GroupSettingsPage` both render through `PowerToolsDesktopLayout` (and Apps'
 `DiaryPage` through `AppsDesktopLayout` — both thin wrappers over `SidebarPanelLayout`) on desktop
 (mobile skips it entirely, going straight to `AppShell`'s plain `.bg-grid` content
-area) — same as `GroupColumn`'s backdrop, this is `bg-surface`, not `bg-white`; don't
+area) — same as `GroupColumn`'s backdrop, this is `bg-panel`, not `bg-white`; don't
 swap it for pure white, that's a different (and here, wrong) token.
 This is a genuine `isMobile` branch, not a CSS breakpoint (unlike `NoteEditorPage`'s
 `lg:` grid) — the sidebar+drill-down is a real interaction/navigation-model
@@ -241,7 +242,7 @@ not a route of its own.
 
 ### TopNav backdrop
 
-`TopNav.tsx` wraps its two-pill `<nav>` in a `border border-neutral-300 bg-surface p-2.5
+`components/ui/TopNav.tsx` wraps its two-pill `<nav>` in a `border border-edge bg-panel p-2.5
 shadow-card` backdrop, matching the group column's backdrop treatment. Unlike the group
 chip, the nav pill sits fully *inside* this backdrop — no overlap effect here, just a padded
 card.
@@ -376,7 +377,7 @@ system" above).
 | `Button.tsx` | `primary`/`secondary`/`ghost`/`danger` variants. `danger` (coral) was added in 2.4 once destructive actions crossed 3 call sites. |
 | `TextField.tsx` | Labeled text input, label-above-control shape. |
 | `Select.tsx` | Labeled dropdown on **Radix Select** (`@radix-ui/react-select`, headless: Radix supplies keyboard, typeahead, focus and screen-reader behaviour; the styling is ours). Web only: a native `<select>`'s option list can't be styled. **On mobile (`isMobile`: Android, or phone-sized web) it renders a native `<select>`**, so the options open in the system picker; the closed control keeps the same chip look.<br>• Trigger and menu are both the board's chip shape: square, `border-[3px] border-ink`, `shadow-card`, white. The trigger turns `sticky-yellow` while open or keyboard-focused (no violet focus ring).<br>• The highlighted option is `sticky-yellow`; the chosen one is bold with a `CheckIcon`. The menu is as wide as the trigger and opens in a portal (`z-[70]`).<br>• API: `label`, `value`, `onChange(value)`, `options: { value, label }[]` (generic over the value's string type, so no casts at call sites). **Gotcha:** an option's value can't be `''` (Radix reserves it); use `'none'`. |
-| `Modal.tsx` | `variant: 'center' \| 'full-page'`. Portal-rendered, closes on Escape/backdrop click and, on Android, on the back button (`lib/platform/backHandlers.ts`: the newest open modal closes first, before any navigation). **`full-page` is the mobile variant** (it replaced the old 85%-height bottom sheet): it covers the whole screen with the title and the close (X) button in the top corner, pads for the status and gesture bars with `env(safe-area-inset-*)`, scrolls its content, and has no overlay, border or shadow, so `overlayClassName`/`panelClassName` don't apply to it. A centred panel always has the chips' `border-[3px] border-ink`, so every dialog is bordered. Default overlay/panel are still `bg-black/40`/`shadow-lg`, not migrated to `shadow-card`. Optional `overlayClassName`/`panelClassName` fully *replace* (not append to) those defaults when passed, since two same-specificity Tailwind utilities for the same CSS property have no guaranteed winner by JSX class-string order; `ConfirmDialog.tsx` (see below) and the centred template dialogs use them, both opting into the same frosted-white-dim + deeper-shadow look. `size="large"` (centre variant only) makes the panel about 60% of the screen's width and 90% of its height, with the content area filling it so a child can pin a footer; the desktop New workspace dialog uses it. |
+| `Modal.tsx` | `variant: 'center' \| 'full-page'`. Portal-rendered, closes on Escape/backdrop click and, on Android, on the back button (`lib/platform/backHandlers.ts`: the newest open modal closes first, before any navigation). **`full-page` is the mobile variant** (it replaced the old 85%-height bottom sheet): it covers the whole screen with the title and the close (X) button in the top corner, pads for the status and gesture bars with `env(safe-area-inset-*)`, scrolls its content, and has no overlay, border or shadow, so `overlayClassName`/`panelClassName` don't apply to it. A centred panel always has a `border-[3px] border-line` edge (ink in light, the light gray in dark), so every dialog is bordered. Default overlay/panel are still `bg-black/40`/`shadow-lg`, not migrated to `shadow-card`. Optional `overlayClassName`/`panelClassName` fully *replace* (not append to) those defaults when passed, since two same-specificity Tailwind utilities for the same CSS property have no guaranteed winner by JSX class-string order; `ConfirmDialog.tsx` (see below) and the centred template dialogs use them, both opting into the same frosted-white-dim + deeper-shadow look. `size="large"` (centre variant only) makes the panel about 60% of the screen's width and 90% of its height, with the content area filling it so a child can pin a footer; the desktop New workspace dialog uses it. |
 | `ConfirmDialog.tsx` | Wraps `Modal` — message + Cancel/danger-confirm button pair. Added in 2.4 once destructive confirmations (group delete, note delete, Reset to Default) crossed 3 uses. Uses `Modal`'s `overlayClassName`/`panelClassName` for the same frosted-white-dim + deeper-offset-shadow look `WorkspaceSwitcher` introduced — every confirm dialog in the app (notes, groups, workspaces, Reset to Default) gets it automatically, since they all go through this one component. |
 | `CheckCircle.tsx` | The note-complete/list-item toggle. Composites `check-circle.png` (ring, always shown) + `check-tick.png` (overlaid when checked) — **not** two same-size icons: the tick is deliberately oversized (`size * 1.4`) and offset with proportional inline styles (`marginLeft`, tick `left`/`top` all computed as a fraction of `size`, not fixed px/rem) so the same "bold stamp" look holds at every call-site size (18 in list items, 20-22 elsewhere) instead of only looking right at whichever size it was last eyeballed against. Also carries `max-w-none` on the tick `<img>` — **required**, not decorative: Tailwind's preflight sets `img { max-width: 100% }`, and since the tick is absolutely positioned inside the small `size`×`size` button (its containing block for percentage resolution), `max-width: 100%` silently resolves to the *button's* small size and clamps the oversized tick's width back down — height isn't affected (no `max-height` rule), so the symptom is a squashed/stretched icon, not a missing one. Any future absolutely-positioned icon that needs to render larger than its positioned-ancestor box will hit this exact clamp; add `max-w-none` again if so. |
 | `BackLink.tsx` | Desktop-only circular back button: a round `border-2 border-ink` `shadow-card` button carrying `ChevronLeftIcon`, the same weight as `CheckCircle`'s circle (though it doesn't share that component — no PNG compositing needed for a single static glyph). `fixed left-6 top-6 z-40`, pinned to the actual top-left corner of the viewport above `AppShell`'s `z-30` header, not placed inline in page flow or tied to scroll position. Self-gates on `isMobile` (renders `null`), so it's safe to drop into a component shared with mobile rather than needing a desktop-only branch at the call site. Navigates `history.back()` (`navigate(-1)`), falling back to `/` when `location.key === 'default'` (a direct URL load/refresh has no prior entry to go back to). Not global `AppShell` chrome — each page that wants it renders `<BackLink />` itself; currently Settings, group settings and the note editor. |
@@ -394,6 +395,12 @@ system" above).
 | `AnimatedIcon.tsx` + `icons.ts` | The app's icons: see "Icons" above. |
 | `Icon.tsx` | Thin `<img>` wrapper, used by `CheckCircle` and the search icon. |
 | `dialogStyles.ts` | Class strings for dialogs built on `Modal`: `DIALOG_OVERLAY` / `DIALOG_SHADOW` (the frosted dim and deep shadow `WorkspaceSwitcher` and `ConfirmDialog` use), `DIALOG_PRIMARY_BUTTON` (see below), `FIELD_LABEL` (same as `Select`'s label) and `FIELD_INPUT` (a text input in `Select`'s trigger shape, `sticky-yellow` while focused). Used by the New workspace, New template, template editor and feedback dialogs. **Violet buttons in dialogs:** every violet (primary) action button inside a dialog — Send feedback, Create workspace/template, Continue on web, Update Now — gets `DIALOG_PRIMARY_BUTTON` (`border-[3px] border-ink shadow-card`), the chips' ink border plus card shadow. The shadow alone (`1px 3px`, 20% black) is too faint to read on violet, so the border is what makes it match the chips and `FIELD_INPUT` beside it. Pass it as `className` to `Button` (or append it to an `<a>` styled as one). The white secondary button (Cancel, Remind me later) and the coral danger confirm in `ConfirmDialog` are unchanged. |
+| `FormError.tsx` | An inline error line for forms and dialogs: coral text on a 15% coral tint, `rounded-card`, renders nothing for a `null` message. Takes `{ message: string \| null }`. |
+| `Spinner.tsx` | A round `animate-spin` ring (`border-hairline` with an `accent-purple` top), `size` in px; `fullScreen` centres it on `bg-surface` (the start-up loading state). Round on purpose, like the `Scrubber` thumb. |
+| `AppNameHeading.tsx` | The "Taskodoro" `font-display` heading with an optional muted subtitle, centred; used on the auth screens. |
+| `GoogleSignInButton.tsx` | Google sign-in for both platforms: a native `Button` on Android, Google's own web button on web (its theme follows the app's: `filled_black` in dark), and a disabled "not configured" `Button` when no client ID is set. Shows its own `FormError`. |
+| `Markdown.tsx` | A small safe markdown renderer (headings `#`–`###`, lists, paragraphs, bold, italic, code, `http(s)` links) built from React elements, never `innerHTML`, so raw HTML shows as text. Used by release notes and dashboard text widgets; take `source` and an optional `className`. |
+| `NoteStatusStrip.tsx` | The full-bleed footer strip on a note card showing the latest status, tinted to the note's own swatch (`SWATCH_STATUS_*` in `swatchColors.ts`; a pale tint with gray text in dark). Text that overflows is measured in JS and scrolls as a marquee; short text stays still. See `feat-notes.md`. |
 | `AiPaw.tsx` | The AI mascot, one animated cut-out per state (looping or play-once WebP). See "AI surfaces (violet) and AI Paw" below; used on a violet stage only. |
 | `ExitToast.tsx` | Small fixed-position "Press back again to exit" pill, shown above `BottomNav` when the Android hardware back button/edge-swipe is pressed on Home with no more history — see `docs/feat-navigation.md`. Native-only in practice (driven by `useAndroidBackButton`), but the component itself has no platform branching of its own. |
 
@@ -412,12 +419,7 @@ both the web multi-column layout and the mobile single-active-tab view in
 `AppsDesktopLayout` (Apps, items from `appsList.ts`) are thin wrappers over it — see
 "Power Tools: row chips + desktop 2-panel drill-down" above.
 
-**Dashboard widgets** (`components/dashboards/DashboardView.tsx`'s `WidgetFrame`) follow the
-same chip language: a paper card with a 2px `line` edge and `shadow-card`, its title on a
-white ink-bordered chip overlapping the top edge (the `GroupColumn` overlap idea), and stat
-cards filled with a sticky colour like a note card. Fills carry one faint diagonal-stripe pattern, the
-same everywhere (kept out from under text) and the widgets have their own short ease-out motion (`.dash-*` in
-`index.css`). See `feat-dashboards.md`.
+Dashboard widgets and their editor have their own section, "Dashboards" below.
 
 `TemplateThumb.tsx` (`src/components/`) is the Templates feature's one new visual: a tiny
 board drawn from the board's own shapes (ink bar per group, a sticky-coloured block per
@@ -426,6 +428,78 @@ sample note). `TemplatesShell.tsx` also exports `TOOLBAR_BUTTON`, a labelled ver
 `icons.ts`: `TemplatesIcon`, `ExportIcon`, `ImportIcon`, `DuplicateIcon`, `AiGuideIcon` (the sparkles), and the brand marks `ChatGptIcon`, `ClaudeIcon`, `GeminiIcon` (used only to name those assistants inside `AiGuideDialog`). See
 `feat-templates.md`. `dashboards/PresetThumb.tsx` is its Dashboards twin: a block per widget at its
 grid position, coloured by widget kind.
+
+## Dashboards
+
+The Dashboards app (`components/dashboards/`; behaviour and rationale in
+`feat-dashboards.md`) uses the board's chip vocabulary: ink edges, hard offset shadows, square
+corners, sticky colours. These are its visual rules.
+
+**Frames.**
+- A chart widget is `rounded-card border-2 border-line bg-paper p-3 pt-5 shadow-card`
+  (`paper` and `line` follow the theme). Its title is a **chip tab** across the top edge
+  (`absolute -top-3 left-3`, white, `border-2 border-ink`, `font-display text-xs font-bold`, a
+  light island in both themes), the `GroupColumn` overlap idea. The view-only buttons (show as
+  table, expand) are 24px square ink chips on the same edge at the right, hidden in the
+  editor, where the whole card selects the widget (a purple outline). Each grid cell has
+  `pt-3` so a tab never touches the row above.
+- A **stat card** has no paper: the whole card is a sticky colour with `border-2 border-ink`,
+  black text in both themes (a light island, like a note card), a small title at 75% black,
+  the number in `font-display text-4xl`, and a white ink-bordered "+N this week" chip.
+
+**Colour.**
+- Palettes are `--chart-<palette>-<1..8>` in `index.css` (`default`, `ocean`, `sunset`, `forest`,
+  `mono`). All but `mono` are the four sticky tokens and `color-mix`es of them, so they match
+  the board and turn vivid in dark by themselves; only `mono` has its own dark values.
+- A config names a palette and an `accent1..8` token, never a hex colour; `lib/dashboards/
+  palette.ts` only ever emits `var(--chart-…)`. Series take colours in order, `style.color`
+  pins a single series, and stat cards without a pinned colour cycle yellow → coral → blue →
+  green by their order among the stat cards (`statColor`).
+- Chart marks are outlined in `line` (1.5-2px), the same ink edge as the chips.
+
+**One pattern.** Every sticky fill (stat cards, bars, slices, progress bars) carries the same
+faint diagonal stripe (ink at 11%), never a different pattern per series, so colour alone tells
+items apart and the texture reads as the dashboards' material. HTML fills use `PATTERN_STYLE` with
+`.dash-pattern` (a mask fades the stripes out under a card's text; `.dash-pattern-full` for
+progress bars); SVG fills get a second rect/path in `PatternDefs`. Text on a fill is black, and
+labels drawn over a fill get a halo in the fill colour.
+
+**Charts.**
+- Hand-rolled SVG drawn at the measured pixel size (never `viewBox` scaling, so text stays
+  crisp), absolutely placed in its measured box (`useElementSize`) so a chart can never resize
+  the box it was measured from.
+- Three dashed `hairline` grid lines and a solid `line` baseline; axis text is 10px `text-muted`.
+  The donut/pie legend always sits below as swatch chips with their share, with the total and a
+  unit word in the donut's centre. Line charts mark only the latest and hovered points.
+- A hovered or tapped mark shows a `ChartTooltip` (white, `border-2 border-ink`, `shadow-card`,
+  black text), not an SVG `<title>`. Every chart has an `aria-label` summary and a hidden data
+  table (`SrDataTable`), with `sr-only` on a wrapper because a `<caption>` escapes it when set on
+  the table itself.
+
+**Motion.** `.dash-*` classes in `index.css`; ease-out `cubic-bezier(0.2, 0, 0, 1)`, 150-700 ms,
+no overshoot, and all of it off under `prefers-reduced-motion`.
+- On load widgets settle in staggered by reading order (the delay is capped, so big dashboards
+  don't drag), bars grow from the baseline, lines draw on, pies turn in, heatmap cells fade in
+  across the weeks and stat numbers count up (`useCountUp`).
+- On a data change bars and progress bars glide to their new size (the geometry animates, so the
+  pattern isn't stretched, with `animation-fill-mode: backwards` so the entrance doesn't block
+  the transition), value labels ride along, and lines and pies replay their entrance.
+- On hover a card lifts 1-2px with a deeper hard shadow, its stripes drift, and titles and numbers
+  grow 5-8%; a hovered bar lifts 3px with its value growing, a slice nudges 4px outward, and
+  heatmap cells, legend items and list rows grow. Tap does the same on touch.
+
+**The widget editor** (`WidgetForm`, in a `SidePanel` on desktop and a full-page `Modal` on phones):
+- "What it shows" is one plain-English sentence whose editable words are *highlighted text*
+  (a soft `sticky-yellow/30` marker and an underline, solid yellow while open), not boxed chips:
+  boxed chips on every word made it crowded. Choices open in a tray under the sentence
+  (`border-2 border-ink bg-panel shadow-card`, white choice chips, yellow when selected); Quick
+  start opens in the same tray.
+- "Look" holds palettes as chips with a four-dot preview, main-colour dots, a joined
+  `Segmented` row for width (fractions of the row) and height, a 12-column strip with an Auto
+  button for position, and compact Duplicate / Delete buttons side by side. Raw query controls
+  sit in a collapsed Advanced section.
+- Spacing: sections are `gap-6` apart, headings are `font-display text-sm font-bold`, and a
+  section after the first starts with a `border-t border-hairline pt-5` divider.
 
 ## AI surfaces (violet) and AI Paw
 
