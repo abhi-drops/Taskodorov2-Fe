@@ -13,12 +13,44 @@ export interface AiDashboardRequest {
   currentConfig?: DashboardConfig
 }
 
+/** Usage against the weekly AI limit. `limit: null` means unlimited; never hardcode the limit. */
+export interface AiQuota {
+  plan: string
+  limit: number | null
+  /** Generations in the last 7 days. */
+  used: number
+  /** When the oldest counted use ages out (one slot frees); null if nothing is used. */
+  resetsAt: string | null
+}
+
 export const dashboardApi = {
   /** `POST /ai/dashboard` (auth required). The response is validated server-side, and
    *  again by the caller. */
   generate(payload: AiDashboardRequest, token: string, signal?: AbortSignal) {
-    return api.post<{ config: unknown }>('/ai/dashboard', payload, token, signal)
+    return api.post<{ config: unknown; quota?: AiQuota }>('/ai/dashboard', payload, token, signal)
   },
+
+  /** `GET /ai/usage` (auth required). Does not consume a use. */
+  usage(token: string, signal?: AbortSignal) {
+    return api.get<{ quota: AiQuota }>('/ai/usage', token, signal)
+  },
+}
+
+/** Uses left, or `null` when unlimited. */
+export function quotaRemaining(quota: AiQuota | null): number | null {
+  if (!quota || quota.limit === null) return null
+  return Math.max(0, quota.limit - quota.used)
+}
+
+export function quotaExhausted(quota: AiQuota | null): boolean {
+  return quota !== null && quota.limit !== null && quota.used >= quota.limit
+}
+
+export function resetsPhrase(resetsAt: string | null | undefined): string {
+  if (!resetsAt) return ''
+  const when = new Date(resetsAt)
+  if (Number.isNaN(when.getTime())) return ''
+  return ` More available ${when.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}.`
 }
 
 /**
@@ -36,8 +68,12 @@ export function aiErrorMessage(err: unknown, subject: 'dashboard' | 'template' =
         return subject === 'template'
           ? 'That request is too long. Shorten the description.'
           : 'That request is too long. Shorten the description, or turn off sharing sample notes.'
-      case 429:
+      case 429: {
+        const quota = (err.body as { quota?: AiQuota } | undefined)?.quota
+        if (quota && quota.limit !== null)
+          return `You've used all ${quota.limit} AI generations for this week.${resetsPhrase(quota.resetsAt)}`
         return 'Too many AI requests for now. Wait a minute and try again.'
+      }
       case 502:
         return `The AI couldn't build a valid ${subject}. Try rephrasing your request.`
       case 503:

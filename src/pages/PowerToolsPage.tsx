@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { formatDistanceToNow } from 'date-fns'
 import { GoogleLogin } from '@react-oauth/google'
 import { Link, useSearchParams } from 'react-router'
+import { AiUsageCard } from '../components/AiUsageCard'
 import { AppShell } from '../components/AppShell'
 import { useExternalAiGuides } from '../common_logics/useExternalAiGuides'
 import { PowerToolsDesktopLayout, type PowerToolsTab } from '../components/PowerToolsSidebar'
@@ -246,6 +247,7 @@ function AiSection({ showHeading }: { showHeading: boolean }) {
   return (
     <div className="flex flex-col gap-3">
       {showHeading && <SectionHeading>AI</SectionHeading>}
+      <AiUsageCard />
       <button
         type="button"
         role="switch"

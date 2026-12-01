@@ -11,6 +11,7 @@ import { AiGuideIcon, EditIcon, SyncIcon } from '../ui/icons'
 import { DIALOG_OVERLAY, DIALOG_PRIMARY_BUTTON, DIALOG_SHADOW, FIELD_INPUT, FIELD_LABEL } from '../ui/dialogStyles'
 import { DashboardView } from './DashboardView'
 import { AI_EXAMPLE_PROMPTS, useAiDashboard } from '../../common_logics/useAiDashboard'
+import { quotaLabel, useAiQuota } from '../../common_logics/useAiQuota'
 import { usePlatform } from '../../lib/platform/usePlatform'
 import type { DashboardData, FieldContext } from '../../lib/dashboards/fields'
 import type { DashboardConfig } from '../../types/dashboard'
@@ -50,6 +51,8 @@ function nameFromPrompt(prompt: string) {
 export function AiDashboardDialog({ data, fields, workspaceName, currentConfig, onClose, onAccept, onEdit }: AiDashboardDialogProps) {
   const { isMobile } = usePlatform()
   const ai = useAiDashboard({ data, workspaceName, currentConfig })
+  const { quota, exhausted } = useAiQuota()
+  const quotaText = quotaLabel(quota)
   const [name, setName] = useState('')
   const modifying = currentConfig !== undefined
   const finalName = name.trim() || nameFromPrompt(ai.prompt)
@@ -117,13 +120,14 @@ export function AiDashboardDialog({ data, fields, workspaceName, currentConfig, 
               </span>
             </label>
 
+            {quotaText && <p className="text-sm font-medium text-body">{quotaText}</p>}
             <FormError message={ai.error} />
 
             <div className="flex justify-end gap-3">
               <Button type="button" variant="secondary" onClick={ai.preview ? ai.backToForm : onClose}>
                 {ai.preview ? 'Back' : 'Cancel'}
               </Button>
-              <Button type="submit" disabled={ai.prompt.trim() === '' || !data || ai.coolingDown} className={DIALOG_PRIMARY_BUTTON}>
+              <Button type="submit" disabled={ai.prompt.trim() === '' || !data || exhausted || ai.coolingDown} className={DIALOG_PRIMARY_BUTTON}>
                 <span className="flex items-center gap-2">
                   <AnimatedIcon icon={AiGuideIcon} size={16} />
                   Generate
@@ -159,7 +163,7 @@ export function AiDashboardDialog({ data, fields, workspaceName, currentConfig, 
               <Button type="button" variant="ghost" onClick={ai.backToForm}>
                 Change request
               </Button>
-              <Button type="button" variant="secondary" onClick={ai.generate} disabled={ai.coolingDown}>
+              <Button type="button" variant="secondary" onClick={ai.generate} disabled={ai.coolingDown || exhausted}>
                 <span className="flex items-center gap-2">
                   <AnimatedIcon icon={SyncIcon} size={16} />
                   Regenerate

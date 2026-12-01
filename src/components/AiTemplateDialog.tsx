@@ -10,6 +10,7 @@ import { AiGuideIcon, SyncIcon } from './ui/icons'
 import { DIALOG_OVERLAY, DIALOG_PRIMARY_BUTTON, DIALOG_SHADOW, FIELD_INPUT, FIELD_LABEL } from './ui/dialogStyles'
 import { AI_TEMPLATE_EXAMPLE_PROMPTS, useAiTemplate } from '../common_logics/useAiTemplate'
 import { useAiUnavailableReason } from '../common_logics/useAiDashboard'
+import { quotaLabel, useAiQuota } from '../common_logics/useAiQuota'
 import { countNotes } from '../lib/templates/editContent'
 import { usePlatform } from '../lib/platform/usePlatform'
 import type { TemplateContent } from '../types/template'
@@ -49,6 +50,8 @@ export function AiTemplateDialog({ currentContent, onClose, onAccept, acceptLabe
   const { isMobile } = usePlatform()
   const ai = useAiTemplate({ currentContent })
   const unavailable = useAiUnavailableReason()
+  const { quota, exhausted } = useAiQuota()
+  const quotaText = unavailable ? null : quotaLabel(quota)
   const [name, setName] = useState('')
   const [saving, setSaving] = useState(false)
   const modifying = currentContent !== undefined
@@ -123,13 +126,14 @@ export function AiTemplateDialog({ currentContent, onClose, onAccept, acceptLabe
                 )}
               </p>
             )}
+            {quotaText && <p className="text-sm font-medium text-body">{quotaText}</p>}
             <FormError message={ai.error} />
 
             <div className="flex justify-end gap-3">
               <Button type="button" variant="secondary" onClick={ai.preview ? ai.backToForm : onClose}>
                 {ai.preview ? 'Back' : 'Cancel'}
               </Button>
-              <Button type="submit" disabled={ai.prompt.trim() === '' || unavailable !== null || ai.coolingDown} className={DIALOG_PRIMARY_BUTTON}>
+              <Button type="submit" disabled={ai.prompt.trim() === '' || unavailable !== null || exhausted || ai.coolingDown} className={DIALOG_PRIMARY_BUTTON}>
                 <span className="flex items-center gap-2">
                   <AnimatedIcon icon={AiGuideIcon} size={16} />
                   Generate
@@ -170,7 +174,7 @@ export function AiTemplateDialog({ currentContent, onClose, onAccept, acceptLabe
               <Button type="button" variant="ghost" onClick={ai.backToForm}>
                 Edit
               </Button>
-              <Button type="button" variant="secondary" onClick={ai.generate} disabled={ai.coolingDown || saving} aria-label="Regenerate">
+              <Button type="button" variant="secondary" onClick={ai.generate} disabled={ai.coolingDown || exhausted || saving} aria-label="Regenerate">
                 <AnimatedIcon icon={SyncIcon} size={16} />
               </Button>
               <Button type="button" className={DIALOG_PRIMARY_BUTTON} onClick={accept} disabled={saving}>

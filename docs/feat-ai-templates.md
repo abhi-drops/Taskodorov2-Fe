@@ -41,10 +41,16 @@ Regenerate has a 1.5 s cooldown.
 The progress bar's steps advance every 15 s from elapsed time only, not real progress; past the
 last one the message reads "Still working, almost there".
 
+## Usage limit
+
+Accounts get a weekly cap on generations (`AiQuota`, read from the server; `limit: null` =
+unlimited). Both dialogs show the remaining count via `useAiQuota` and disable Generate once
+`used >= limit`; a `429` shows the reset time. Contract: `feat-ai-limits-from-be.md`.
+
 ## AI Paw (the mascot)
 
 A ginger cat in sunglasses and a red headband with a big golden spark, on every AI surface.
-`components/ui/AiPaw.tsx`: `state` = `workout | thinking | brewing | success | fail | head`.
+`components/ui/AiPaw.tsx`: `state` = `workout | thinking | brewing | success | fail | usage | head`.
 
 - **Art.** `design/ai-paw/character-sheet.png` is the source (generated in Google Flow; check
   its terms before a commercial release, and make sure the visible watermark never ships).
@@ -59,6 +65,9 @@ A ginger cat in sunglasses and a red headband with a big golden spark, on every 
   `thinking` (paw on chin; also the New workspace and New dashboard AI tiles, cropped to the
   upper body) is still a ping-pong (forward, then backward), which suits its small motion. On
   phones the tile shows the `head` still, which bobs with CSS (`ai-paw-bob`).
+- **`usage`.** The cat lounging on a sofa, tossing a golden spark between paws (Settings → AI
+  usage card). One forward loop for every tier and any uses left, so it carries no count or
+  mood; the spark is a solid prop the whole time (no pop-in), which is what makes it loop.
 - **Play-once states** (`success`, `fail`) have loop count 1: they play once and stay on their
   last frame. `success`: a golden card rises out of the cauldron, the shades come off,
   thumbs-up. `fail`: a sock goes in and is spat back onto his forehead.

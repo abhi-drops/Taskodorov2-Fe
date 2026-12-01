@@ -12,6 +12,7 @@ export function AiStage({
   label,
   className = 'h-56',
   catClassName = 'mb-2 h-44',
+  catSide = 'center',
   children,
 }: {
   state: AiPawState
@@ -20,11 +21,13 @@ export function AiStage({
   className?: string
   /** The cat's height and bottom margin; a negative margin crops it at the stage's edge to zoom in. Keep it clear of the label above. */
   catClassName?: string
+  /** Where the cat stands: centred, or pushed to the right for a wide stage that has room beside it. */
+  catSide?: 'center' | 'right'
   children?: ReactNode
 }) {
   return (
     <div
-      className={`relative flex w-full items-end justify-center overflow-hidden border-[3px] border-ink bg-accent-purple shadow-card ${className}`}
+      className={`relative flex w-full items-end ${catSide === 'right' ? 'justify-end pr-[8%]' : 'justify-center'} overflow-hidden border-[3px] border-ink bg-accent-purple shadow-card ${className}`}
       style={AI_STAGE_FILL}
     >
       {label && (

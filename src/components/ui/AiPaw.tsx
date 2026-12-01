@@ -5,9 +5,10 @@ import brewing from '../../assets/ai-paw/brewing.webp'
 import workout from '../../assets/ai-paw/workout.webp'
 import success from '../../assets/ai-paw/success.webp'
 import fail from '../../assets/ai-paw/fail.webp'
+import usage from '../../assets/ai-paw/usage.webp'
 import head from '../../assets/ai-paw/head.webp'
 
-export type AiPawState = 'workout' | 'thinking' | 'brewing' | 'success' | 'fail' | 'head'
+export type AiPawState = 'workout' | 'thinking' | 'brewing' | 'success' | 'fail' | 'usage' | 'head'
 
 /** One pose per state, and the motion that goes with it (keyframes live in `index.css`). */
 const POSES: Record<AiPawState, { src: string; motion: string; once?: boolean }> = {
@@ -27,6 +28,10 @@ const POSES: Record<AiPawState, { src: string; motion: string; once?: boolean }>
   // is spat back at his forehead). A new element restarts them; see the `key` below.
   success: { src: success, motion: '', once: true },
   fail: { src: fail, motion: '', once: true },
+  // Lounging on a sofa, tossing a golden coin-sized spark from paw to paw
+  // (`design/ai-paw/usage-source.mp4`): a forward loop with no magic or pop-ins. The usage
+  // card's state, whatever the tier or uses left.
+  usage: { src: usage, motion: '' },
   // Head only, for small spots; gently bobs like the full body.
   head: { src: head, motion: 'animate-[ai-paw-bob_3s_ease-in-out_infinite]' },
 }

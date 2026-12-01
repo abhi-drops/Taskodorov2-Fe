@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useAuth } from '../lib/auth/useAuth'
+import { setAiQuota } from './useAiQuota'
 import { dashboardApi, aiErrorMessage } from '../lib/api/dashboards'
+import type { AiQuota } from '../lib/api/dashboards'
+import { ApiError } from '../types/api'
 import { buildAiRequest, checkAiConfig } from '../lib/dashboards/aiRequest'
 import { loadAiShareSample, saveAiShareSample } from '../lib/storage/preferences'
 import type { DashboardData } from '../lib/dashboards/fields'
@@ -95,6 +98,7 @@ export function useAiDashboard({
     try {
       const body = buildAiRequest({ prompt, workspaceName, data, shareSample, currentConfig })
       const response = await dashboardApi.generate(body, token, controller.signal)
+      setAiQuota(response.quota)
       const checked = checkAiConfig(response.config)
       if (!checked.ok) {
         setError("The AI couldn't build a valid dashboard. Try rephrasing your request.")
@@ -113,6 +117,8 @@ export function useAiDashboard({
       setTimeout(() => setCoolingDown(false), REGENERATE_COOLDOWN_MS)
     } catch (err) {
       if (controller.signal.aborted) return
+      if (err instanceof ApiError && err.status === 429)
+        setAiQuota((err.body as { quota?: AiQuota } | undefined)?.quota)
       setError(aiErrorMessage(err))
       setPhase(preview ? 'preview' : 'form')
     }

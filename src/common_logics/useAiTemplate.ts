@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../lib/auth/useAuth'
+import { setAiQuota } from './useAiQuota'
 import { aiErrorMessage } from '../lib/api/dashboards'
+import type { AiQuota } from '../lib/api/dashboards'
+import { ApiError } from '../types/api'
 import { templateApi } from '../lib/api/templates'
 import { parseTemplateFile, serializeTemplate } from '../lib/templates/templateFile'
 import type { TemplateContent } from '../types/template'
@@ -61,6 +64,7 @@ export function useAiTemplate({ currentContent }: { currentContent?: TemplateCon
         token,
         controller.signal,
       )
+      setAiQuota(response.quota)
       // The server already sanitised it, but it is LLM output: run it through the same
       // parser as an imported file before it is shown or saved.
       const checked =
@@ -78,6 +82,8 @@ export function useAiTemplate({ currentContent }: { currentContent?: TemplateCon
       setTimeout(() => setCoolingDown(false), REGENERATE_COOLDOWN_MS)
     } catch (err) {
       if (controller.signal.aborted) return
+      if (err instanceof ApiError && err.status === 429)
+        setAiQuota((err.body as { quota?: AiQuota } | undefined)?.quota)
       setError(aiErrorMessage(err, 'template'))
       setPhase(preview ? 'preview' : 'form')
     }

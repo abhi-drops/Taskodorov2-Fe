@@ -32,5 +32,6 @@ async function request<T>(
 export const api = {
   post: <T>(path: string, data: unknown, token?: string, signal?: AbortSignal) =>
     request<T>(path, { method: 'POST', body: JSON.stringify(data), signal }, token),
-  get: <T>(path: string) => request<T>(path, { method: 'GET' }),
+  get: <T>(path: string, token?: string, signal?: AbortSignal) =>
+    request<T>(path, { method: 'GET', signal }, token),
 }

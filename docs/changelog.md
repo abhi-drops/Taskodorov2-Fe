@@ -4,6 +4,26 @@ All notable changes to Taskodoro-Fe. Newest first. Entries are a log of *what ch
 and when* — for *how a feature works*, see the relevant `docs/feat-*.md` file linked
 from each entry. See `CLAUDE.md` for the rule on keeping this updated.
 
+## 2026-12-02 — AI weekly usage limit
+
+- **What.** Both AI flows (dashboards, templates) now show "N of M AI generations left this
+  week" in the form, disable Generate/Regenerate once the limit is used up (with the reset
+  time), and turn the backend's new `429 weekly AI limit reached` into a friendly message.
+  Unlimited accounts (`limit: null`) see no counter. The limit is read from the server,
+  never hardcoded.
+- **How.** `AiQuota` + `dashboardApi.usage()` (`GET /ai/usage`, called when a dialog opens)
+  in `lib/api/dashboards.ts`; `common_logics/useAiQuota.ts` holds the last known quota,
+  shared by both dialogs and refreshed from each response's `quota` (or a 429 body).
+  `api.get` now takes a token. Sign-in gating of the AI entry points already existed
+  (`useAiUnavailableReason`). Contract: `feat-ai-limits-from-be.md`; deploy the backend
+  (migration `0007`) first. The templates AI Guide is unaffected (no template format change).
+- **Settings → AI usage card.** `components/AiUsageCard.tsx` sits above the AI Guides switch:
+  AI Paw on the violet stage, "N of M left", a segmented meter (one block per use, coral when
+  used up), the plan chip, and when the next use frees up. Signed-out shows a sign-in link;
+  unlimited accounts show a plain count. Only the signed-out state was checked in a browser. New AI Paw state `usage` (sofa, tossing
+  a spark; `assets/ai-paw/usage.webp`, source `design/ai-paw/usage-source.mp4`) is the card's
+  one animation for every case.
+
 ## 2026-12-01 — Generate templates with AI in-app, AI Paw, new Dashboards screens
 
 - **What.** "Generate with AI" for templates now calls the backend's `POST /ai/template`
