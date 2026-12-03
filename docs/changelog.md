@@ -4,6 +4,21 @@ All notable changes to Taskodoro-Fe. Newest first. Entries are a log of *what ch
 and when* — for *how a feature works*, see the relevant `docs/feat-*.md` file linked
 from each entry. See `CLAUDE.md` for the rule on keeping this updated.
 
+## 2026-12-03 — Mobile Settings: index + drill-down
+
+- **What.** On mobile, `/settings` is now the Groups section inline, then a short index (Appearance, AI, MCP, Account & Sync,
+  About), each row with a one-line status and a chevron, instead of one long scroll of every section.
+  A row opens `/settings?tab=<id>` (the param the desktop sidebar already uses) as its own page with a
+  back button. The mobile-only Board section (add-button settings) now sits under Appearance. Group
+  settings gets a back button to `/settings`; `?tab=groups` on mobile is just the index.
+- **Why.** Six stacked sections plus a fixed scrollspy strip had stopped fitting a phone. The strip
+  (`StickySettingsTabs`) and its scrollspy are removed. The onboarding "Set up sync" tip now links to
+  `?tab=account&focus=sync` so it lands on the right page.
+- **Icons.** Every Settings section has an animated icon (`components/powerToolsTabIcons.ts`), shown on
+  the mobile index rows and in the desktop sidebar (the sidebar already supported `icon`).
+- **Docs.** `docs/feat-power-tools.md` mobile layout section. Templates untouched, so the AI Guide
+  needs no change.
+
 ## 2026-12-03 — Settings → MCP tab
 
 - **What.** New **MCP** tab in Settings (desktop sidebar + mobile section/nav strip) to connect

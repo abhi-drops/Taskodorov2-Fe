@@ -47,7 +47,7 @@ export const TIPS: Tip[] = [
     flagKey: 'tip.sync',
     message: 'Want these boards on your other devices too? Sync with Google is optional.',
     actionLabel: 'Set up sync',
-    to: '/settings?focus=sync',
+    to: '/settings?tab=account&focus=sync',
     when: (stats, ctx) => stats.notes >= 12 && !ctx.signedIn,
   },
 ]

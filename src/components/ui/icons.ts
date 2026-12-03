@@ -31,8 +31,10 @@ export {
   Globe02Icon as WebsiteIcon,
   GridViewIcon as AppsIcon,
   Home01Icon as HomeIcon,
+  InformationCircleIcon as AboutIcon,
   InstagramIcon,
   LayoutTemplateIcon as TemplatesIcon,
+  Link01Icon as McpIcon,
   Loading02Icon as SyncingIcon,
   MaximizeScreenIcon as ExpandIcon,
   Menu01Icon as MenuIcon,
@@ -40,6 +42,7 @@ export {
   Message01Icon as FeedbackIcon,
   MinusSignIcon as MinusIcon,
   Moon01Icon as MoonIcon,
+  PaletteIcon as AppearanceIcon,
   PauseIcon,
   Pen01Icon as EditIcon,
   PlayIcon,
@@ -56,6 +59,7 @@ export {
   UndoIcon as UncheckedIcon,
   UndoIcon,
   Upload01Icon as ImportIcon,
+  UserCircleIcon as AccountIcon,
 } from '@animateicons/react/huge'
 
 // Huge has no smartphone-device or laptop/monitor glyph (only call-related `Phone*`

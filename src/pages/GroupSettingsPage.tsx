@@ -1,5 +1,5 @@
 import { useState, type FocusEvent } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { AppShell } from '../components/AppShell'
 import { PowerToolsDesktopLayout } from '../components/PowerToolsSidebar'
 import { DANGER_CHIP } from '../components/SidebarPanelLayout'
@@ -7,7 +7,7 @@ import { GroupSettingsFields } from '../components/GroupSettingsFields'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { AnimatedIcon } from '../components/ui/AnimatedIcon'
 import { BackLink } from '../components/ui/BackLink'
-import { TrashIcon } from '../components/ui/icons'
+import { ChevronLeftIcon, TrashIcon } from '../components/ui/icons'
 import { useGroupSettings } from '../common_logics/useGroupSettings'
 import { usePlatform } from '../lib/platform/usePlatform'
 
@@ -99,11 +99,8 @@ export default function GroupSettingsPage() {
         if (e.key === 'Enter') e.currentTarget.blur()
       }}
       aria-label="Group name"
-      // An <input> doesn't inherit `text-align` from the mobile header's `text-center`
-      // wrapper, so it needs its own.
-      className={`w-full bg-transparent font-display text-2xl font-bold text-fg outline-none ${
-        isMobile ? 'text-center' : ''
-      }`}
+      className="w-full bg-transparent font-display text-2xl font-bold text-fg outline-none"
+
     />
   )
 
@@ -111,9 +108,18 @@ export default function GroupSettingsPage() {
     <AppShell>
       {isMobile ? (
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-6">
-          <div className="text-center">
-            {nameField}
-            <p className="text-body">Group settings</p>
+          <div className="flex items-center gap-3">
+            <Link
+              to="/settings"
+              aria-label="Back to Settings"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-line bg-white text-ink shadow-card hover:opacity-90 dark:bg-paper dark:text-fg"
+            >
+              <AnimatedIcon icon={ChevronLeftIcon} size={18} />
+            </Link>
+            <div className="min-w-0 flex-1">
+              {nameField}
+              <p className="text-body">Group settings</p>
+            </div>
           </div>
           {fields}
         </div>
