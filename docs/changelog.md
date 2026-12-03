@@ -4,6 +4,14 @@ All notable changes to Taskodoro-Fe. Newest first. Entries are a log of *what ch
 and when* — for *how a feature works*, see the relevant `docs/feat-*.md` file linked
 from each entry. See `CLAUDE.md` for the rule on keeping this updated.
 
+## 2026-12-04 — Release 0.3 beta
+
+- **What.** Version bump: Android `versionCode` 3 → 4, `versionName` "0.3 beta"; `web-version.json` 0.3 beta, code 3.
+- **Since 0.2 beta (2026-11-09):** Dashboards app (editor, sync, AI generation), AI template generation, AI Gin mascot,
+  AI weekly usage limit + Settings AI usage card, Settings → MCP tokens, mobile Settings index + drill-down,
+  search matching note statuses, Diary blank-title fix after sync. Backend `releases/0.3-beta.md` has the user-facing notes.
+- **Ship order.** Backend first (`db:migrate:prod` for migrations 0004–0008, deploy), then web + APK, then `release:publish:prod -- releases/0.3-beta.md` last.
+
 ## 2026-12-04 — Search: match note statuses
 
 - **What.** The `/search` text query now also matches a note's status updates (`note.statuses[].text`), not just its title.
@@ -64,13 +72,13 @@ from each entry. See `CLAUDE.md` for the rule on keeping this updated.
   (`useAiUnavailableReason`). Contract: `feat-ai-limits-from-be.md`; deploy the backend
   (migration `0007`) first. The templates AI Guide is unaffected (no template format change).
 - **Settings → AI usage card.** `components/AiUsageCard.tsx` sits above the AI Guides switch:
-  AI Paw on the violet stage, "N of M left", a segmented meter (one block per use, coral when
+  AI Gin on the violet stage, "N of M left", a segmented meter (one block per use, coral when
   used up), the plan chip, and when the next use frees up. Signed-out shows a sign-in link;
-  unlimited accounts show a plain count. Only the signed-out state was checked in a browser. New AI Paw state `usage` (sofa, tossing
-  a spark; `assets/ai-paw/usage.webp`, source `design/ai-paw/usage-source.mp4`) is the card's
+  unlimited accounts show a plain count. Only the signed-out state was checked in a browser. New AI Gin state `usage` (sofa, tossing
+  a spark; `assets/ai-gin/usage.webp`, source `design/ai-gin/usage-source.mp4`) is the card's
   one animation for every case.
 
-## 2026-12-01 — Generate templates with AI in-app, AI Paw, new Dashboards screens
+## 2026-12-01 — Generate templates with AI in-app, AI Gin, new Dashboards screens
 
 - **What.** "Generate with AI" for templates now calls the backend's `POST /ai/template`
   (signed-in): a prompt, a cancellable wait, a preview, then save as a template (Templates
@@ -82,8 +90,8 @@ from each entry. See `CLAUDE.md` for the rule on keeping this updated.
   `components/AiTemplateDialog.tsx`; responses are re-checked by round-tripping
   `parseTemplateFile`. `aiErrorMessage` takes a `subject`. Preference
   `taskodoro.ai.externalGuides`. Docs: `feat-ai-templates.md`, `feat-templates.md`.
-- **AI Paw.** An animated ginger-cat mascot (`components/ui/AiPaw.tsx`, clips in
-  `src/assets/ai-paw/`, sources in `design/ai-paw/`) marks every AI surface, which is now
+- **AI Gin.** An animated ginger-cat mascot (`components/ui/AiGin.tsx`, clips in
+  `src/assets/ai-gin/`, sources in `design/ai-gin/`) marks every AI surface, which is now
   violet: the prompt form (lifting a giant screwdriver), the wait (stirring a potion, with a
   four-step progress bar, `AiWorking`), and the result (a play-once success clip, or a
   play-once sock-in-the-cauldron clip on failure). The template dialog uses the big

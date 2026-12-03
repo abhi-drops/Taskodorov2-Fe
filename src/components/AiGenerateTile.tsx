@@ -1,4 +1,4 @@
-import { AiPaw } from './ui/AiPaw'
+import { AiGin } from './ui/AiGin'
 import { AI_STAGE_FILL } from './ui/aiStyles'
 
 /**
@@ -33,7 +33,7 @@ export function AiGenerateTile({
         }`}
         style={AI_STAGE_FILL}
       >
-        <AiPaw state={isMobile ? 'head' : 'thinking'} className={isMobile ? 'h-9' : 'mt-0.5 h-[150px] max-w-none shrink-0'} />
+        <AiGin state={isMobile ? 'head' : 'thinking'} className={isMobile ? 'h-9' : 'mt-0.5 h-[150px] max-w-none shrink-0'} />
       </span>
       <span className={`flex items-center gap-1.5 font-bold text-ink ${isMobile ? 'text-xs' : 'text-base'}`}>
         <span className="line-clamp-2">Generate with AI</span>

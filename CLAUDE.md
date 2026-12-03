@@ -114,12 +114,12 @@ The core data model and UI, in dependency order: a workspace contains groups, a 
 
 An app under Apps (`/apps/dashboards`, lazy routes so its charts/editor/engine stay out of the start-up bundle): per-workspace widget dashboards whose config is versioned JSON. All queries run on the device (`lib/dashboards/query.ts`, charts are hand-rolled SVG); the backend only stores configs (sync) and proxies the AI call (`POST /ai/dashboard`, signed-in only). **Every config is validated (`lib/dashboards/validate.ts`, a port of the backend's) before it is rendered**, since the server only shape-checks it. Adding a queryable field means adding it to `lib/dashboards/fields.ts` and nowhere else. AI requests send note content only if the user ticked the "share a sample" toggle (Preferences `taskodoro.dashboards.aiShareSample`, off by default). Ship the backend's dashboards migration before this frontend (same hazard as the onboarding flags below). Full detail: `docs/feat-dashboards.md`.
 
-### AI features and AI Paw
+### AI features and AI Gin
 
 Two backend-powered "Generate with AI" flows, signed-in only: `POST /ai/template` (templates:
 New workspace, the Templates list, and the editor's "Modify with AI") and `POST /ai/dashboard`
-(dashboards). **Violet marks AI** everywhere, and the mascot, AI Paw (an animated ginger cat,
-`components/ui/AiPaw.tsx`, clips in `src/assets/ai-paw/`, sources in `design/ai-paw/`),
+(dashboards). **Violet marks AI** everywhere, and the mascot, AI Gin (an animated ginger cat,
+`components/ui/AiGin.tsx`, clips in `src/assets/ai-gin/`, sources in `design/ai-gin/`),
 appears on a violet stage in every AI dialog. The old copy-a-guide-to-ChatGPT flow is hidden
 unless Settings → AI → "AI Guides for other assistants" is on (Preferences
 `taskodoro.ai.externalGuides`, default off). Gotchas: a loop-once animated WebP won't replay on

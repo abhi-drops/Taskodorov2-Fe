@@ -751,7 +751,7 @@ html[data-pt='note-close']::view-transition-new(root) {
 }
 
 /* Breathing from the feet, not a whole-sticker wobble. */
-@keyframes ai-paw-bob {
+@keyframes ai-gin-bob {
   0%, 100% { transform: scale(1, 1); }
   50% { transform: scale(0.99, 1.025); }
 }

@@ -71,7 +71,7 @@ split out so `sqlite.ts` can import the `CREATE TABLE` without a cycle). UI in
   toolbar button is hidden unless Settings → AI → "AI Guides for other assistants" is on
   (`feat-ai-templates.md`).
 - **AI dialog look** (`AiDashboardDialog`): the same violet `AiStage` / `AiWorking` / compact
-  `AiResultHeader` as the template dialog, with the AI Paw mascot; see `style-guide.md`, "AI
+  `AiResultHeader` as the template dialog, with the AI Gin mascot; see `style-guide.md`, "AI
   surfaces". The example chips hide and the prompt box grows once the user types.
 - **Pulled rows** carry an extra `serverSeq`; `upsertDashboardFromServer` ignores it.
 - **Look (UI pass, 2026-11-29).** Charts sit on paper cards with a 2px `line` edge and the

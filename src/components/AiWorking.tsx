@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { AiStage } from './AiStage'
-import { preloadAiPawResults } from './ui/aiPawPreload'
+import { preloadAiGinResults } from './ui/aiGinPreload'
 import { AnimatedIcon } from './ui/AnimatedIcon'
 import { Button } from './ui/Button'
 import { CheckIcon } from './ui/icons'
@@ -26,7 +26,7 @@ export interface AiWorkingStep {
 
 export function AiWorking({ steps, elapsed, onCancel }: { steps: AiWorkingStep[]; elapsed: number; onCancel: () => void }) {
   // The waiting is the time to fetch the result animations.
-  useEffect(preloadAiPawResults, [])
+  useEffect(preloadAiGinResults, [])
 
   const current = Math.min(steps.length - 1, Math.floor(elapsed / STEP_SECONDS))
   const overtime = elapsed >= steps.length * STEP_SECONDS
@@ -34,7 +34,7 @@ export function AiWorking({ steps, elapsed, onCancel }: { steps: AiWorkingStep[]
 
   return (
     <div className="flex flex-col items-center gap-4" role="status" aria-live="polite">
-      <AiStage state="brewing" label="Paw is on it" className="h-60" catClassName="mb-2 h-48">
+      <AiStage state="brewing" label="Gin is on it" className="h-60" catClassName="mb-2 h-48">
         <span className="absolute right-3 top-3 border-2 border-ink bg-white px-2 py-0.5 font-display text-xs font-bold tabular-nums text-ink shadow-card">
           {elapsed}s
         </span>

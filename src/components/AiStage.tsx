@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { AiPaw, type AiPawState } from './ui/AiPaw'
+import { AiGin, type AiGinState } from './ui/AiGin'
 import { AI_STAGE_FILL } from './ui/aiStyles'
 
 /**
- * The violet stage AI Paw stands on at the top of every AI dialog state (prompt, waiting,
+ * The violet stage AI Gin stands on at the top of every AI dialog state (prompt, waiting,
  * result): the tile's pattern, an ink border and shadow, a yellow label top left, and
  * whatever `children` the state adds (e.g. the elapsed-time chip).
  */
@@ -15,7 +15,7 @@ export function AiStage({
   catSide = 'center',
   children,
 }: {
-  state: AiPawState
+  state: AiGinState
   label?: string
   /** The stage's height. */
   className?: string
@@ -36,7 +36,7 @@ export function AiStage({
         </span>
       )}
       {children}
-      <AiPaw state={state} className={catClassName} />
+      <AiGin state={state} className={catClassName} />
     </div>
   )
 }

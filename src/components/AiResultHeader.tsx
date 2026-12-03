@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AiPaw } from './ui/AiPaw'
+import { AiGin } from './ui/AiGin'
 import { AI_STAGE_FILL } from './ui/aiStyles'
 
 /**
@@ -25,7 +25,7 @@ export function AiResultHeader({
         className="relative flex h-24 w-32 shrink-0 items-end justify-center overflow-hidden border-[3px] border-ink bg-accent-purple shadow-card"
         style={AI_STAGE_FILL}
       >
-        <AiPaw state={state} className="-mb-4 h-[104px] max-w-none shrink-0" />
+        <AiGin state={state} className="-mb-4 h-[104px] max-w-none shrink-0" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">

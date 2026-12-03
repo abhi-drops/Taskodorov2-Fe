@@ -1,10 +1,10 @@
-import success from '../../assets/ai-paw/success.webp'
-import fail from '../../assets/ai-paw/fail.webp'
+import success from '../../assets/ai-gin/success.webp'
+import fail from '../../assets/ai-gin/fail.webp'
 
 /** The downloaded bytes of each play-once animation, fetched once and kept for the session. */
 const blobs = new Map<string, Promise<Blob>>()
 
-export function loadAiPawBlob(src: string): Promise<Blob> {
+export function loadAiGinBlob(src: string): Promise<Blob> {
   let blob = blobs.get(src)
   if (!blob) {
     blob = fetch(src).then((response) => {
@@ -19,6 +19,6 @@ export function loadAiPawBlob(src: string): Promise<Blob> {
 }
 
 /** Fetches the result animations (success, fail) ahead of time, so they start the moment they show. */
-export function preloadAiPawResults() {
-  for (const src of [success, fail]) loadAiPawBlob(src).catch(() => {})
+export function preloadAiGinResults() {
+  for (const src of [success, fail]) loadAiGinBlob(src).catch(() => {})
 }
