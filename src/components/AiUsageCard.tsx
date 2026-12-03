@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { AiStage } from './AiStage'
 import { useAuth } from '../lib/auth/useAuth'
 import { useAiQuota } from '../common_logics/useAiQuota'
+import { usePlatform } from '../lib/platform/usePlatform'
 
 const MAX_SEGMENTS = 20
 
@@ -16,6 +17,7 @@ function planName(plan: string) {
  * from the server's quota object, so a future plan needs no change here.
  */
 export function AiUsageCard() {
+  const { isMobile } = usePlatform()
   const { status, token } = useAuth()
   const { quota, remaining, exhausted } = useAiQuota()
   const signedIn = status === 'authenticated' && !!token
@@ -94,7 +96,13 @@ export function AiUsageCard() {
 
   return (
     <section aria-label="AI usage" className="flex flex-col gap-3 border-2 border-ink bg-panel p-3 shadow-card">
-      <AiStage state="usage" label="AI usage" className="h-48" catClassName="-mb-3 h-48" catSide="right" />
+      <AiStage state="usage" label="AI usage" className="h-48" catClassName="-mb-3 h-48" catSide="right">
+        {!isMobile && (
+          <span className="absolute bottom-4 left-5 font-display text-4xl font-bold text-white [text-shadow:2px_2px_0_var(--color-ink,#1a1a1a)]">
+            Leave it to Gin
+          </span>
+        )}
+      </AiStage>
       {body}
     </section>
   )
