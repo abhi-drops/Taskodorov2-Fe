@@ -4,6 +4,13 @@ All notable changes to Taskodoro-Fe. Newest first. Entries are a log of *what ch
 and when* — for *how a feature works*, see the relevant `docs/feat-*.md` file linked
 from each entry. See `CLAUDE.md` for the rule on keeping this updated.
 
+## 2026-12-04 — Search: match note statuses
+
+- **What.** The `/search` text query now also matches a note's status updates (`note.statuses[].text`), not just its title.
+- **Why.** Statuses are free-text progress notes on a note; they were unsearchable.
+- Results whose status matched now show every matching status (newest first, query highlighted) in a "Matched in status" panel under the card (styled like the card's status footer, date, full wrapped text, every match highlighted), so it is clear why the note appeared. Same layout on mobile and desktop.
+- Behavior doc: `feat-search-filter.md` updated. The templates AI Guide is unaffected.
+
 ## 2026-12-04 — Diary: blank note titles after sync
 
 - **What.** `buildDayReplay` (`lib/diary/replay.ts`) now orders events with `orderEvents` before replaying:

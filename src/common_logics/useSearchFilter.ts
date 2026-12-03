@@ -4,7 +4,7 @@ import { listGroups } from '../lib/db/groups'
 import { listNotesByWorkspace } from '../lib/db/notes'
 import { resolveNoteColor } from '../lib/notes/resolveNoteColor'
 import type { Group } from '../types/group'
-import type { Note } from '../types/note'
+import type { Note, NoteStatus } from '../types/note'
 import type { SwatchColor } from '../components/ui/swatchColors'
 
 export type StatusFilter = 'completed' | 'incomplete'
@@ -79,8 +79,14 @@ export function useSearchFilter() {
 
   const groupsById = new Map(groups.map((g) => [g.id, g]))
 
+  const query = searchText.trim().toLowerCase()
+
   const results = notes.filter((note) => {
-    if (searchText.trim() && !note.title.toLowerCase().includes(searchText.trim().toLowerCase())) {
+    if (
+      query &&
+      !note.title.toLowerCase().includes(query) &&
+      !note.statuses.some((s) => s.text.toLowerCase().includes(query))
+    ) {
       return false
     }
     if (selectedGroupId !== 'all' && note.groupId !== selectedGroupId) {
@@ -102,7 +108,21 @@ export function useSearchFilter() {
     return true
   })
 
+  // Every status update containing the query, newest first, so the page can show
+  // why a note matched when its title doesn't say.
+  const statusMatches = new Map<string, NoteStatus[]>()
+  if (query) {
+    for (const note of results) {
+      const hits = note.statuses
+        .filter((s) => s.text.toLowerCase().includes(query))
+        .sort((a, b) => b.createdAt - a.createdAt)
+      if (hits.length > 0) statusMatches.set(note.id, hits)
+    }
+  }
+
   return {
+    query,
+    statusMatches,
     groups,
     searchText,
     setSearchText,

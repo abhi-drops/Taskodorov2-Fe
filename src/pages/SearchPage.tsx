@@ -6,7 +6,13 @@ import { Tabs } from '../components/ui/Tabs'
 import { BasicNoteCard } from '../components/ui/BasicNoteCard'
 import { CounterNoteCard } from '../components/ui/CounterNoteCard'
 import { ListNoteCard } from '../components/ui/ListNoteCard'
-import { SWATCH_CLASSES, SWATCH_OPTIONS } from '../components/ui/swatchColors'
+import {
+  SWATCH_CLASSES,
+  SWATCH_OPTIONS,
+  SWATCH_STATUS_BG_CLASSES,
+  SWATCH_STATUS_TEXT_CLASSES,
+} from '../components/ui/swatchColors'
+import { resolveNoteColor } from '../lib/notes/resolveNoteColor'
 import { useSearchFilter } from '../common_logics/useSearchFilter'
 import type { PriorityFilter, StatusFilter } from '../common_logics/useSearchFilter'
 import searchIcon from '../assets/search.png'
@@ -30,6 +36,29 @@ function chipClass(active: boolean) {
   }`
 }
 
+function highlight(text: string, query: string) {
+  const lower = text.toLowerCase()
+  const parts: React.ReactNode[] = []
+  let from = 0
+  let at = lower.indexOf(query)
+  while (at >= 0) {
+    if (at > from) parts.push(text.slice(from, at))
+    parts.push(
+      <mark key={at} className="rounded-sm bg-sticky-yellow px-0.5 text-black">
+        {text.slice(at, at + query.length)}
+      </mark>,
+    )
+    from = at + query.length
+    at = lower.indexOf(query, from)
+  }
+  if (from < text.length) parts.push(text.slice(from))
+  return parts
+}
+
+function formatStatusDate(ts: number) {
+  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+
 export default function SearchPage() {
   const {
     groups,
@@ -48,6 +77,8 @@ export default function SearchPage() {
     results,
     groupsById,
     refresh,
+    query,
+    statusMatches,
   } = useSearchFilter()
 
   const groupTabOptions = [{ label: 'All', value: 'all' }, ...groups.map((g) => ({ label: g.name, value: g.id }))]
@@ -153,9 +184,28 @@ export default function SearchPage() {
               ) : (
                 <BasicNoteCard note={note} group={group} onChange={refresh} />
               )
+            const matchedStatuses = statusMatches.get(note.id)
+            const noteColor = resolveNoteColor(note, group)
             return (
               <div key={note.id} className="md:mb-4 md:break-inside-avoid">
                 {card}
+                {matchedStatuses && (
+                  <div
+                    className={`mt-2 flex flex-col gap-2 rounded-card px-3 py-2 ${SWATCH_STATUS_BG_CLASSES[noteColor]} ${SWATCH_STATUS_TEXT_CLASSES[noteColor]}`}
+                  >
+                    <span className="text-[11px] font-medium opacity-70">
+                      {matchedStatuses.length === 1 ? 'Matched status' : `${matchedStatuses.length} matched statuses`}
+                    </span>
+                    <ul className="flex flex-col gap-1.5">
+                      {matchedStatuses.map((status) => (
+                        <li key={status.id} className="flex flex-col">
+                          <span className="text-[11px] font-medium opacity-70">{formatStatusDate(status.createdAt)}</span>
+                          <p className="break-words text-sm font-semibold leading-snug">{highlight(status.text, query)}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             )
           })}

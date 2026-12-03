@@ -22,7 +22,7 @@ Re-examining the mockup closely surfaced a real ambiguity worth remembering:
 
 `Status`, `Priority`, `Color` — all independently **multi-select** (unlike the
 single-select group tab row), toggled via a "Filter ⌄/⌃" expand button. Applied in
-order: search text (title substring, case-insensitive) → group scope → status → priority
+order: search text (substring, case-insensitive, matched against the note title or any of its per-note status updates) → group scope → status → priority
 → color, each only narrowing results if that filter has ≥1 value selected.
 
 - **Priority has exactly 3 chips: High/Medium/Low — no "Normal."** Matches the mockup
@@ -67,3 +67,13 @@ Trade-off accepted deliberately: CSS columns fill top-to-bottom column-by-column
 (Pinterest-style), not strict left-to-right row order — a JS-measured masonry would
 preserve row order but needs a `ResizeObserver`-driven balancing hook this app doesn't
 have and didn't need for this page's scale.
+
+## Status matches
+
+The text query also matches a note's status updates. When one does, a "Matched in status"
+panel sits under the card: styled like the card's own status footer (`SWATCH_STATUS_*` tint of the note's resolved colour, so it reads as a status), the update's
+date, and every matching update (newest first) in full (wrapping, never truncated) with every
+occurrence of the query highlighted (`statusMatches` from `useSearchFilter`). It exists
+because the card's own footer only shows the *latest* status, and the match may be an
+older one. Same layout on mobile and desktop; inside the desktop column grid the panel
+stays with its card (`break-inside-avoid` on the wrapper).
