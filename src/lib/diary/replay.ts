@@ -407,16 +407,43 @@ function describeListChange({ change, text, previousText }: ListChange): string 
   return `${change} ${quote(text)}`
 }
 
+/**
+ * Events in replay order. The log is read oldest-first, but ties on `created_at` fall
+ * back to row order, which is only reliable for events logged on this device: rows
+ * pulled by sync arrive in server order, so a note's genesis fields can sort before its
+ * own `created` event, and `created` would then reset the title to blank. Within one
+ * timestamp, keep each entity's events together (in first-seen order) with `created` first.
+ */
+function orderEvents(events: ActivityEvent[]): ActivityEvent[] {
+  const out: ActivityEvent[] = []
+  for (let start = 0; start < events.length; ) {
+    let end = start + 1
+    while (end < events.length && events[end].createdAt === events[start].createdAt) end++
+    const byEntity = new Map<string, ActivityEvent[]>()
+    for (let i = start; i < end; i++) {
+      const group = byEntity.get(events[i].entityId)
+      if (group) group.push(events[i])
+      else byEntity.set(events[i].entityId, [events[i]])
+    }
+    for (const group of byEntity.values()) {
+      out.push(...group.filter((e) => e.action === 'created'), ...group.filter((e) => e.action !== 'created'))
+    }
+    start = end
+  }
+  return out
+}
+
 /** Builds every frame of a day up front. `day` is any time on that local day. */
 export function buildDayReplay(source: DayTimelineSource, day: Date): DayReplay {
   const dayStart = startOfDay(day).getTime()
   const dayEnd = addDays(startOfDay(day), 1).getTime()
 
+  const events = orderEvents(source.events)
   const notesById = new Map(source.notes.map((n) => [n.id, n]))
   const groupsById = new Map(source.groups.map((g) => [g.id, g]))
   const groupOrder = [...source.groups].sort((a, b) => a.position - b.position).map((g) => g.id)
   const groupName = (id: string | null) => (id ? (groupsById.get(id)?.name ?? 'a deleted group') : '?')
-  const isGenesis = genesisChecker(source.events)
+  const isGenesis = genesisChecker(events)
   const intoCompleted = (groupId: string | null) => !!source.completedGroupId && groupId === source.completedGroupId
 
   const noteState = new Map<string, NoteState>()
@@ -433,7 +460,10 @@ export function buildDayReplay(source: DayTimelineSource, day: Date): DayReplay 
     if (e.action === 'created') {
       noteState.set(e.entityId, {
         groupId: e.toGroupId ?? '',
-        title: '',
+        // Normally replaced by the genesis title event. A note whose log has no title
+        // (written without one, or its title event never synced) shows its current title
+        // rather than a blank card.
+        title: notesById.get(e.entityId)?.title ?? '',
         color: null,
         alive: true,
         completed: null,
@@ -455,7 +485,7 @@ export function buildDayReplay(source: DayTimelineSource, day: Date): DayReplay 
   }
 
   // Fold all history before the day into the starting board.
-  for (const e of source.events) {
+  for (const e of events) {
     if (e.createdAt >= dayStart) break
     apply(e)
   }
@@ -465,7 +495,7 @@ export function buildDayReplay(source: DayTimelineSource, day: Date): DayReplay 
   // `moved` before a same-update reset).
   const steps: Step[] = []
   const inDay = (t: number) => t >= dayStart && t < dayEnd
-  for (const e of source.events) {
+  for (const e of events) {
     // Status edits/deletions come from the status index below (all dates), not here.
     if (inDay(e.createdAt) && e.field !== 'status') steps.push({ kind: 'event', time: e.createdAt, event: e })
   }

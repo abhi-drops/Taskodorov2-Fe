@@ -4,6 +4,17 @@ All notable changes to Taskodoro-Fe. Newest first. Entries are a log of *what ch
 and when* — for *how a feature works*, see the relevant `docs/feat-*.md` file linked
 from each entry. See `CLAUDE.md` for the rule on keeping this updated.
 
+## 2026-12-04 — Diary: blank note titles after sync
+
+- **What.** `buildDayReplay` (`lib/diary/replay.ts`) now orders events with `orderEvents` before replaying:
+  at equal `created_at`, each note's events stay together with `created` first.
+- **Why.** Same-timestamp events were ordered by row id, which only matches write order on the device that
+  logged them. Rows pulled by sync arrive in server order, so a note's genesis title could sort before its
+  `created` event, and `created` reset the title to blank. Only some notes were affected, which fits.
+- Also: a note's replayed title now starts from its current title instead of blank, so a note whose log has no
+  title event still shows one.
+- Behavior doc: `feat-diary.md` unchanged. The templates AI Guide is unaffected.
+
 ## 2026-12-03 — Mobile Settings: index + drill-down
 
 - **What.** On mobile, `/settings` is now the Groups section inline, then a short index (Appearance, AI, MCP, Account & Sync,
