@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { GoogleLogin } from '@react-oauth/google'
 import { Link, useSearchParams } from 'react-router'
 import { AiUsageCard } from '../components/AiUsageCard'
+import { McpSection } from '../components/McpSection'
 import { AppShell } from '../components/AppShell'
 import { useExternalAiGuides } from '../common_logics/useExternalAiGuides'
 import { PowerToolsDesktopLayout, type PowerToolsTab } from '../components/PowerToolsSidebar'
@@ -72,6 +73,7 @@ const TAB_SUBTITLES: Record<PowerToolsTab, string> = {
   groups: 'Groups and workspace data.',
   appearance: 'Light or dark theme.',
   ai: 'AI features.',
+  mcp: 'Connect AI assistants to your notes.',
   account: 'Account, sync & reset.',
   about: 'App info, updates & links.',
 }
@@ -81,13 +83,14 @@ const ADD_BUTTON_POSITION_LABELS: Record<AddButtonPosition, string> = { high: 'H
 /** Mobile-only quick nav between Settings' stacked sections — all four are always on
  * screen at once (unlike the board's tabs, which switch which group is shown), so
  * selecting one here just scrolls to it rather than changing what's rendered. */
-type SettingsSection = 'groups' | 'board' | 'appearance' | 'ai' | 'account' | 'about'
+type SettingsSection = 'groups' | 'board' | 'appearance' | 'ai' | 'mcp' | 'account' | 'about'
 
 const SETTINGS_NAV_TABS: { id: SettingsSection; label: string }[] = [
   { id: 'groups', label: 'Groups' },
   { id: 'board', label: 'Board' },
   { id: 'appearance', label: 'Theme' },
   { id: 'ai', label: 'AI' },
+  { id: 'mcp', label: 'MCP' },
   { id: 'account', label: 'Account' },
   { id: 'about', label: 'About' },
 ]
@@ -827,6 +830,8 @@ export default function PowerToolsPage() {
         ? 'about'
         : tabParam === 'ai'
           ? 'ai'
+          : tabParam === 'mcp'
+          ? 'mcp'
           : tabParam === 'appearance'
           ? 'appearance'
           : 'groups'
@@ -897,6 +902,7 @@ export default function PowerToolsPage() {
   const boardSectionRef = useRef<HTMLDivElement>(null)
   const appearanceSectionRef = useRef<HTMLDivElement>(null)
   const aiSectionRef = useRef<HTMLDivElement>(null)
+  const mcpSectionRef = useRef<HTMLDivElement>(null)
   const accountSectionRef = useRef<HTMLDivElement>(null)
   const aboutSectionRef = useRef<HTMLDivElement>(null)
   const settingsSectionsRef = useRef<HTMLDivElement>(null)
@@ -916,6 +922,7 @@ export default function PowerToolsPage() {
       ['board', boardSectionRef],
       ['appearance', appearanceSectionRef],
       ['ai', aiSectionRef],
+      ['mcp', mcpSectionRef],
       ['account', accountSectionRef],
       ['about', aboutSectionRef],
     ]
@@ -960,6 +967,7 @@ export default function PowerToolsPage() {
     board: boardSectionRef,
     appearance: appearanceSectionRef,
     ai: aiSectionRef,
+    mcp: mcpSectionRef,
     account: accountSectionRef,
     about: aboutSectionRef,
   }
@@ -1019,6 +1027,9 @@ export default function PowerToolsPage() {
             <div ref={aiSectionRef} className={SCROLL_OFFSET_CLASS}>
               <AiSection showHeading />
             </div>
+            <div ref={mcpSectionRef} className={SCROLL_OFFSET_CLASS}>
+              <McpSection showHeading />
+            </div>
             <div ref={accountSectionRef} className={SCROLL_OFFSET_CLASS}>
               {accountSection}
             </div>
@@ -1037,6 +1048,7 @@ export default function PowerToolsPage() {
             {activeTab === 'account' && accountSection}
             {activeTab === 'appearance' && <AppearanceSection showHeading={false} />}
             {activeTab === 'ai' && <AiSection showHeading={false} />}
+            {activeTab === 'mcp' && <McpSection showHeading={false} />}
             {activeTab === 'about' && aboutSection}
             {activeTab === 'groups' && groupsSection}
           </div>

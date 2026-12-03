@@ -1,7 +1,7 @@
 import { ApiError } from '../../types/api'
 import type { ApiErrorBody } from '../../types/api'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8787'
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8787'
 
 async function request<T>(
   path: string,
@@ -34,4 +34,6 @@ export const api = {
     request<T>(path, { method: 'POST', body: JSON.stringify(data), signal }, token),
   get: <T>(path: string, token?: string, signal?: AbortSignal) =>
     request<T>(path, { method: 'GET', signal }, token),
+  delete: <T>(path: string, token?: string, signal?: AbortSignal) =>
+    request<T>(path, { method: 'DELETE', signal }, token),
 }

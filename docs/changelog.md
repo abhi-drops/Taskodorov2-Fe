@@ -4,6 +4,19 @@ All notable changes to Taskodoro-Fe. Newest first. Entries are a log of *what ch
 and when* — for *how a feature works*, see the relevant `docs/feat-*.md` file linked
 from each entry. See `CLAUDE.md` for the rule on keeping this updated.
 
+## 2026-12-03 — Settings → MCP tab
+
+- **What.** New **MCP** tab in Settings (desktop sidebar + mobile section/nav strip) to connect
+  AI assistants to the account's notes through the backend's `/mcp` endpoint. Shows the MCP URL
+  (copyable), creates named tokens (30 days / 90 days / 1 year), lists active tokens with last-used
+  and expiry, and revokes them. A new token's secret is shown once, with a ready-made
+  `claude mcp add` command. Signed-out users see a sign-in link.
+- **How.** `components/McpSection.tsx`, `common_logics/useMcpTokens.ts`, `lib/api/mcp.ts`
+  (`GET/POST /mcp/tokens`, `DELETE /mcp/tokens/:id`); `api.delete` and an exported `BASE_URL` in
+  `lib/api/client.ts`. Backend: migration `0008` (`mcp_tokens`), see the backend's `docs/feat-mcp.md`;
+  deploy and migrate the backend first. The templates AI Guide is unaffected. Checked in a browser
+  (desktop layout, create + list); the mobile layout and the Revoke dialog were not.
+
 ## 2026-12-02 — AI weekly usage limit
 
 - **What.** Both AI flows (dashboards, templates) now show "N of M AI generations left this
